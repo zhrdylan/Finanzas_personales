@@ -6,6 +6,7 @@ La URL de conexión se toma de la variable DATABASE_URL del archivo .env
 """
 
 import asyncio
+import ssl
 from logging.config import fileConfig
 
 from alembic import context
@@ -55,7 +56,16 @@ def _run_migrations(connection) -> None:  # noqa: ANN001 - conexión síncrona d
 
 async def run_migrations_online() -> None:
     """Modo online: se conecta con el motor asíncrono y ejecuta las migraciones."""
-    connectable = create_async_engine(settings.DATABASE_URL, poolclass=pool.NullPool)
+    connect_args = (
+        {"ssl": ssl.create_default_context()}
+        if "tidbcloud.com" in settings.DATABASE_URL
+        else {}
+    )
+    connectable = create_async_engine(
+        settings.DATABASE_URL,
+        poolclass=pool.NullPool,
+        connect_args=connect_args,
+    )
     try:
         async with connectable.connect() as connection:
             await connection.run_sync(_run_migrations)
@@ -66,4 +76,9 @@ async def run_migrations_online() -> None:
 if context.is_offline_mode():
     run_migrations_offline()
 else:
+    # En Windows, el ProactorEventLoop puede fallar al registrar en IOCP el
+    # socket TLS de aiomysql (WinError 87). Alembic solo necesita conexiones
+    # de red aquí; el loop Selector admite TLS y evita ese fallo.
+    if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     asyncio.run(run_migrations_online())

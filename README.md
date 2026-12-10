@@ -94,7 +94,7 @@ finanzas-personales/
 
 ## 4. Requisitos previos
 
-1. **Python 3.11 o superior** (`python --version`).
+1. **Python 3.12** (`python --version`). Las dependencias científicas fijadas requieren ruedas precompiladas compatibles; Python 3.15 aún no está soportado.
 2. **Laragon** (o cualquier instalación local de **MySQL 9.6**).
    - Descarga: <https://laragon.org/download/> (edición *Full* incluye MySQL).
    - MySQL 9.6 es la versión objetivo del proyecto; MySQL 8.4+ también funciona
@@ -136,7 +136,7 @@ finanzas-personales/
 
 ```bat
 cd C:\laragon\www\finanzas-personales
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\activate
 ```
 

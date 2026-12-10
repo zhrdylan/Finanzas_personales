@@ -4,6 +4,7 @@
 .env.local
 .env.*.local
 .venv/
+.venv312/
 venv/
 __pycache__/
 *.py[cod]
