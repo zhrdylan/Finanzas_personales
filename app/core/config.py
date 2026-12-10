@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     # Base de datos: MySQL 9.6 exclusivamente
     # ------------------------------------------------------------------ #
     DATABASE_URL: str = "mysql+aiomysql://root:@127.0.0.1:3306/finanzas_personales"
+    DATABASE_TLS: bool = False
 
     # ------------------------------------------------------------------ #
     # CORS: solo el origen propio (comas para separar varios)
