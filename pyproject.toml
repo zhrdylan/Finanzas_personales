@@ -1,0 +1,82 @@
+[project]
+name = "finanzas-personales"
+version = "2.0.0"
+description = "Aplicación web de finanzas personales — Monolito Modular con FastAPI, SQLAlchemy 2 y MySQL 9.6"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi==0.141.1",
+    "uvicorn[standard]==0.52.4",
+    "python-multipart==0.0.32",
+    "email-validator==2.3.0",
+    "pydantic==2.13.5",
+    "pydantic-settings==2.15.0",
+    "SQLAlchemy==2.0.52",
+    "alembic==1.19.1",
+    "aiomysql==0.3.2",
+    "PyJWT==2.13.0",
+    "cryptography==50.0.1",
+    "bcrypt==5.0.0",
+    "slowapi==0.1.10",
+    "google-auth==2.57.1",
+    "requests==2.34.2",
+    "pandas==3.0.6",
+    "scikit-learn==1.9.0",
+    "httpx==0.28.1",
+    "reportlab==5.0.1",
+]
+
+# --------------------------------------------------------------------------- #
+# Ruff (linter + formatter de Python)
+# --------------------------------------------------------------------------- #
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errores
+    "W",   # pycodestyle avisos
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear (errores comunes)
+    "UP",  # pyupgrade (sintaxis moderna)
+    "S",   # bandit (seguridad)
+    "SIM", # simplificación
+    "C4",  # comprehensions
+]
+ignore = [
+    "E501",  # el formateador gestiona el largo de línea
+    "S101",  # assert permitido en tests
+    "B008",  # Query(...) en defaults: patrón idiomático de FastAPI
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S105",  # credenciales de prueba literales en tests
+    "S106",
+    "S107",  # factorías de prueba: contraseña por defecto
+    "S603",  # subprocess con sys.executable constante (migraciones de prueba)
+]
+
+# --------------------------------------------------------------------------- #
+# Pytest
+# --------------------------------------------------------------------------- #
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# Un único event loop de sesión: el pool de conexiones de la app se crea
+# una vez y debe vivir en el mismo loop que todas las pruebas asíncronas.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra --strict-markers"
+markers = [
+    "integracion: pruebas de integración que requieren MySQL activo (deselect with -m 'not integracion')",
+]
+
+# --------------------------------------------------------------------------- #
+# Bandit (análisis de seguridad)
+# --------------------------------------------------------------------------- #
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "alembic/versions"]
