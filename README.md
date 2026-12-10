@@ -1,5 +1,7 @@
 # Flux — Finanzas Personales
 
+**Demo en producción:** https://finanzas-personales-zeta-inky.vercel.app
+
 Aplicación web **full-stack** para la gestión de finanzas personales: registro de
 ingresos y gastos, categorías personalizables, **metas de ahorro con progreso**,
 **moneda de visualización configurable (COP / USD / EUR)**, panel financiero con
