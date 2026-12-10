@@ -5,6 +5,7 @@ la conexión exige juego de caracteres utf8mb4, pre-ping y reciclaje de
 conexiones para entornos como Laragon (MySQL local de larga vida).
 """
 
+import ssl
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
@@ -27,12 +28,16 @@ class Base(DeclarativeBase):
     """Base declarativa común para todos los modelos ORM."""
 
 
+connect_args = {"charset": "utf8mb4"}
+if settings.DATABASE_TLS:
+    connect_args["ssl"] = ssl.create_default_context()
+
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=False,  # True solo para depurar el SQL generado
     pool_pre_ping=True,  # valida la conexión antes de usarla
     pool_recycle=3600,  # evita errores tipo "MySQL server has gone away"
-    connect_args={"charset": "utf8mb4"},  # MySQL exige definir el charset
+    connect_args=connect_args,
 )
 
 AsyncSessionLocal = async_sessionmaker(
