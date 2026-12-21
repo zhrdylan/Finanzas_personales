@@ -97,23 +97,31 @@ async function inicializarGoogle(raiz, signal) {
   // Medir el espacio disponible al mostrar cada pestaña y al redimensionar.
   raiz.dataset.googleListo = "1";
   alternarPestana(raiz, raiz.querySelector("#tab-registro").getAttribute("aria-selected") === "true");
-  const observador = new ResizeObserver(entradas => {
-    for (const { target, contentRect } of entradas) {
-      const ancho = Math.min(400, Math.floor(contentRect.width));
-      if (!ancho || target.dataset.ancho === String(ancho)) continue;
-      target.replaceChildren();
-      try {
-        window.google.accounts.id.renderButton(target, {
-          theme: "outline", size: "large",
-          ...(ancho < 260 ? { type: "icon", shape: "circle" } : { shape: "pill", width: ancho }),
-        });
-        target.dataset.ancho = String(ancho);
-      } catch {
-        mostrarErrorGoogle(raiz, "No se pudo cargar el botón de Google.");
-      }
+  const botones = raiz.querySelectorAll(".google-bloque > div");
+  function renderizarBoton(target) {
+    const ancho = Math.min(400, Math.floor(target.clientWidth));
+    const theme = document.documentElement.dataset.theme === "dark" ? "outline_dark" : "outline";
+    const compacto = ancho < 260;
+    const estilo = `${theme}:${compacto ? "icono" : ancho}`;
+    if (!ancho || target.dataset.estilo === estilo) return;
+    target.replaceChildren();
+    try {
+      window.google.accounts.id.renderButton(target, {
+        theme, size: "large",
+        ...(compacto ? { type: "icon", shape: "circle" } : {
+          shape: "rectangular", width: String(ancho),
+        }),
+      });
+      target.dataset.estilo = estilo;
+    } catch {
+      mostrarErrorGoogle(raiz, "No se pudo cargar el botón de Google.");
     }
+  }
+  const observador = new ResizeObserver(entradas => {
+    for (const { target } of entradas) renderizarBoton(target);
   });
-  raiz.querySelectorAll(".google-bloque > div").forEach(div => observador.observe(div));
+  botones.forEach(boton => observador.observe(boton));
+  window.addEventListener("flux:tema", () => botones.forEach(renderizarBoton), { signal });
   signal.addEventListener("abort", () => observador.disconnect(), { once: true });
   pintarIconos(raiz);
 }

@@ -23,7 +23,7 @@ export function abrirDrawerMovimiento(movimiento, alGuardar) {
   /* ------------------------------ Esqueleto ------------------------------ */
   const titulo = el("h2", {}, movimiento ? "Editar movimiento" : "Nuevo movimiento");
   const btnCerrar = el("button", {
-    class: "btn-cerrar-modal", type: "button", "aria-label": "Cerrar panel",
+    class: "btn-cerrar-modal", type: "button", autofocus: true, "aria-label": "Cerrar panel",
   }, "✕");
 
   const form = el("form", { novalidate: true, class: "drawer-cuerpo" });
@@ -34,16 +34,12 @@ export function abrirDrawerMovimiento(movimiento, alGuardar) {
     form);
 
   const dialogo = el("dialog", { class: "drawer-dialog", "aria-labelledby": tituloId }, panel);
-  document.body.append(dialogo);
-  document.body.classList.add("sin-scroll");
-  if (typeof dialogo.showModal === "function") dialogo.showModal();
-  else dialogo.setAttribute("open", "");
 
   function cerrar() {
     try { if (dialogo.open) dialogo.close(); } catch { /* fallback sin showModal */ }
     dialogo.remove();
     document.body.classList.remove("sin-scroll");
-    if (focoAnterior instanceof HTMLElement) focoAnterior.focus();
+    if (focoAnterior instanceof HTMLElement) focoAnterior.focus({ preventScroll: true });
   }
   btnCerrar.addEventListener("click", cerrar);
   dialogo.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(); });
@@ -227,14 +223,21 @@ export function abrirDrawerMovimiento(movimiento, alGuardar) {
     }
   });
 
-  /* Carga de categorías y foco inicial */
+  pintarTipo();
+  document.body.append(dialogo);
+  document.body.classList.add("sin-scroll");
+  if (typeof dialogo.showModal === "function") dialogo.showModal();
+  else dialogo.setAttribute("open", "");
+
+  /* Actualizar las categorías sin interrumpir la escritura. */
   api.categorias.listar()
     .then((lista) => {
+      if (!dialogo.open) return;
       categorias = lista;
       pintarTipo();
-      inputMonto.focus();
     })
     .catch((error) => {
+      if (!dialogo.open) return;
       alerta.textContent = `No se pudieron cargar las categorías: ${error.message}`;
       alerta.hidden = false;
     });
