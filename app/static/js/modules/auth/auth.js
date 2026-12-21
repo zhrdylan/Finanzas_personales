@@ -7,7 +7,6 @@
  */
 
 import { api } from "../../services/endpoints.js";
-import { guardarTokens, guardarUsuario } from "../../core/sesion.js";
 import { navegar } from "../../core/router.js";
 import { pintarIconos } from "../../utils/dom.js";
 import { alertaFormulario, limpiarErrorEnEntrada, validarFormulario } from "../../utils/formularios.js";
@@ -85,9 +84,7 @@ async function inicializarGoogle(raiz) {
         return;
       }
       try {
-        const data = await api.loginGoogle(respuesta.credential);
-        guardarTokens({ access: data.access_token, refresh: data.refresh_token });
-        guardarUsuario(data.usuario);
+        const data = await api.loginGoogle(respuesta.credential, !raiz.querySelector("#form-login").hidden && raiz.querySelector("#recordarme").checked);
         toast(`¡Bienvenido, ${data.usuario.nombre_completo}!`, "exito");
         navegar("/panel");
       } catch (error) {
@@ -180,9 +177,8 @@ export function montarAuth(raiz, esRegistro = false) {
       const data = await api.login(
         formLogin.querySelector("#login-usuario").value.trim(),
         formLogin.querySelector("#login-password").value,
+        formLogin.querySelector("#recordarme").checked,
       );
-      guardarTokens({ access: data.access_token, refresh: data.refresh_token });
-      guardarUsuario(data.usuario);
       toast(`¡Bienvenido de nuevo, ${data.usuario.nombre_completo}!`, "exito");
       navegar("/panel");
     } catch (error) {

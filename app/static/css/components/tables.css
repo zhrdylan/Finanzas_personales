@@ -13,7 +13,7 @@
   align-items: center;
   gap: 12px;
   padding: 18px 24px;
-  border-bottom: 1px solid rgba(194, 198, 215, 0.3);
+  border-bottom: 1px solid var(--borde-suave);
 }
 .tabla-cabecera h3 { font-size: 16px; }
 .tabla-cabecera-titulo { display: flex; align-items: center; gap: 12px; }
@@ -26,7 +26,7 @@
   gap: 10px;
   padding: 10px 24px;
   background: var(--color-nube);
-  border-bottom: 1px solid rgba(194, 198, 215, 0.3);
+  border-bottom: 1px solid var(--borde-suave);
   font-size: 12px;
   color: var(--color-texto-medio);
 }
@@ -44,7 +44,7 @@ table.tabla-datos {
 }
 table.tabla-datos thead tr {
   background: var(--color-nube);
-  border-bottom: 1px solid rgba(194, 198, 215, 0.3);
+  border-bottom: 1px solid var(--borde-suave);
 }
 table.tabla-datos thead th {
   padding: 14px 24px;
@@ -59,7 +59,7 @@ table.tabla-datos tbody tr {
   border-bottom: 1px solid rgba(194, 198, 215, 0.2);
   transition: background var(--transicion);
 }
-table.tabla-datos tbody tr:hover { background: rgba(243, 242, 255, 0.6); }
+table.tabla-datos tbody tr:hover { background: var(--color-fila-hover); }
 table.tabla-datos td { padding: 14px 24px; vertical-align: middle; }
 table.tabla-datos td.derecha, table.tabla-datos th.derecha { text-align: right; }
 table.tabla-datos td.centro, table.tabla-datos th.centro { text-align: center; }
@@ -130,7 +130,7 @@ svg.figura-icono { width: 32px; height: 32px; padding: 8px; box-sizing: border-b
   align-items: center;
   gap: 6px;
   padding: 14px;
-  border-top: 1px solid rgba(194, 198, 215, 0.3);
+  border-top: 1px solid var(--borde-suave);
 }
 .paginacion button {
   min-width: 34px;
@@ -144,7 +144,7 @@ svg.figura-icono { width: 32px; height: 32px; padding: 8px; box-sizing: border-b
 }
 .paginacion button:hover:not(:disabled) { background: var(--color-lila); color: var(--color-primario); }
 .paginacion button[aria-current="page"] {
-  background: var(--color-primario);
+  background: var(--color-boton);
   color: #fff;
 }
 .paginacion button:disabled { opacity: 0.4; cursor: default; }

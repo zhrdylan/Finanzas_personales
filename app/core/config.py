@@ -11,7 +11,7 @@ ni fallback a SQLite u otro motor; la URL debe empezar por ``mysql+aiomysql``.
 import logging
 from functools import lru_cache
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger("app.config")
@@ -35,8 +35,10 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------ #
     SECRET_KEY: str = ""  # OBLIGATORIA; fallo de arranque si falta
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 10  # vida corta del token de acceso (reducida de 30 a 10 min)
-    REFRESH_TOKEN_EXPIRE_DAYS: int = 7  # vida del token de renovación
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(10, gt=0)
+    SESSION_IDLE_MINUTES: int = Field(15, gt=0)
+    SESSION_MAX_HOURS: int = Field(8, gt=0)
+    REFRESH_TOKEN_EXPIRE_DAYS: int = Field(7, gt=0)  # Recordarme
 
     # ------------------------------------------------------------------ #
     # Base de datos: MySQL 9.6 exclusivamente

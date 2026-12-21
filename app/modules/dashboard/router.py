@@ -12,8 +12,10 @@ from app.modules.analysis.schemas import AnomaliasOut, PrediccionOut
 from app.modules.auth.dependencies import UsuarioActual
 from app.modules.dashboard import service
 from app.modules.dashboard.schemas import (
+    AnaliticaOut,
     CategoriaGastoOut,
     EvolucionOut,
+    PanelBaseOut,
     PanelCompletoOut,
     ResumenOut,
 )
@@ -38,11 +40,30 @@ async def _moneda_vista(db: DB, usuario: UsuarioActual, moneda: Moneda | None) -
     return preferencia.moneda
 
 
+@router.get("/base", response_model=PanelBaseOut, summary="Totales y gráficos del panel")
+async def panel_base(
+    usuario: UsuarioActual,
+    db: DB,
+    mes: str = Query(default_factory=analysis.mes_actual, pattern=PATRON_MES),
+    moneda: Moneda | None = None,
+) -> PanelBaseOut:
+    anio, num_mes = _descomponer_mes(mes)
+    destino = await _moneda_vista(db, usuario, moneda)
+    return await service.panel_base(db, usuario.id, anio, num_mes, destino)
+
+
+@router.get("/analitica", response_model=AnaliticaOut, summary="Predicción y anomalías")
+async def analitica(usuario: UsuarioActual, db: DB, moneda: Moneda | None = None) -> AnaliticaOut:
+    destino = await _moneda_vista(db, usuario, moneda)
+    prediccion, anomalias = await analysis.analizar(db, usuario.id, destino)
+    return AnaliticaOut(prediccion=prediccion, anomalias=anomalias)
+
+
 @router.get("/completo", response_model=PanelCompletoOut, summary="Panel completo")
 async def panel_completo(
     usuario: UsuarioActual,
     db: DB,
-    mes: str = Query(default=analysis.mes_actual(), pattern=PATRON_MES),
+    mes: str = Query(default_factory=analysis.mes_actual, pattern=PATRON_MES),
     moneda: Moneda | None = Query(default=None, description="Moneda de visualización"),
 ) -> PanelCompletoOut:
     """Resumen + distribución + evolución + predicción + anomalías en una
@@ -56,7 +77,7 @@ async def panel_completo(
 async def resumen(
     usuario: UsuarioActual,
     db: DB,
-    mes: str = Query(default=analysis.mes_actual(), pattern=PATRON_MES),
+    mes: str = Query(default_factory=analysis.mes_actual, pattern=PATRON_MES),
     moneda: Moneda | None = Query(default=None, description="Moneda de visualización"),
 ) -> ResumenOut:
     """Totales del mes: ingresos, gastos, balance y cantidad de movimientos."""
@@ -73,7 +94,7 @@ async def resumen(
 async def gastos_por_categoria(
     usuario: UsuarioActual,
     db: DB,
-    mes: str = Query(default=analysis.mes_actual(), pattern=PATRON_MES),
+    mes: str = Query(default_factory=analysis.mes_actual, pattern=PATRON_MES),
     moneda: Moneda | None = Query(default=None, description="Moneda de visualización"),
 ) -> list[CategoriaGastoOut]:
     """Gastos del mes agrupados por categoría, con su porcentaje."""

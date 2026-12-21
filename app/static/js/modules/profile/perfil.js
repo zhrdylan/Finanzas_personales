@@ -105,9 +105,8 @@ export async function montarPerfil(main) {
 
     try {
       await api.cambiarPassword({ password_actual: actual, password_nueva: nueva });
-      toast("Contraseña actualizada. Inicia sesión de nuevo.", "exito");
       limpiarTokens();
-      navegar("/login");
+      toast("Contraseña actualizada. Inicia sesión de nuevo.", "exito");
     } catch (error) {
       alertaFormulario(formPassword, error.message);
     }
@@ -157,10 +156,10 @@ export async function montarPerfil(main) {
     if (!ok) return;
     try {
       await api.logoutTodos();
-    } finally {
       limpiarTokens();
       toast("Sesiones cerradas en todos los dispositivos", "info");
-      navegar("/login");
+    } catch (error) {
+      toast(error.message || "No se pudieron cerrar las sesiones", "error");
     }
   });
 

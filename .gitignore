@@ -29,7 +29,17 @@ dist/
 build/
 .coverage
 htmlcov/
-tests/
+tests/*
+!tests/test_sessions.py
+!tests/browser_sessions.py
+!tests/frontend_lab.py
+!tests/browser_theme.py
+!tests/browser_accounts.py
+!tests/browser_accessibility.py
+!tests/test_financial_flow.py
+!tests/conftest.py
+!tests/test_backend.py
+!tests/backend_lab.py
 
 
 # Logs

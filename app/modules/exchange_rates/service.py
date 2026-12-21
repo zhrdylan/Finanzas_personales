@@ -14,6 +14,7 @@ desde el caché. Todas las operaciones monetarias usan ``Decimal``.
 """
 
 import logging
+from collections.abc import Sequence
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -67,6 +68,10 @@ async def obtener_tasa(
     if almacenada is not None:
         return _a_tasa_out(almacenada, "cache")
 
+    return await _consultar_proveedor(db, base, quote, dia)
+
+
+async def _consultar_proveedor(db: AsyncSession, base: str, quote: str, dia: date) -> TasaOut:
     try:
         tasa, fecha_real = await client.obtener_tasa(base, quote, dia)
     except (ProveedorTasasCaido, TasaSinDatos) as exc:
@@ -87,23 +92,56 @@ async def convert(
     hacia: str,
     fecha: date | None = None,
 ) -> ConversionOut:
-    """Convierte ``monto`` de ``desde`` a ``hacia`` (tasa histórica).
-
-    Punto único de conversión del sistema: dashboard, metas, análisis y
-    exports deben usar esta función y no reimplementarla.
-    """
+    """Convierte un importe con su tasa histórica."""
     desde = validar_moneda(desde)
     hacia = validar_moneda(hacia)
     tasa = await obtener_tasa(db, desde, hacia, fecha)
+    return _convertir(monto, tasa)
+
+
+def _convertir(monto: Decimal, tasa: TasaOut) -> ConversionOut:
+    """Único punto de redondeo, siempre antes de agregar importes."""
     convertido = (Decimal(str(monto)) * tasa.rate).quantize(
         Decimal("1." + "0" * DECIMALES_CONVERSION), rounding=ROUND_HALF_UP
     )
     return ConversionOut(
         monto_original=Decimal(str(monto)),
-        moneda_original=desde,  # type: ignore[arg-type]
+        moneda_original=tasa.base,
         monto_convertido=convertido,
-        moneda_destino=hacia,  # type: ignore[arg-type]
+        moneda_destino=tasa.quote,
         tasa=tasa.rate,
         fecha_tasa=tasa.rate_date,
         origen_tasa=tasa.origen,
     )
+
+
+async def convertir_lote(db: AsyncSession, filas: Sequence, destino: str) -> list[ConversionOut]:
+    """Convierte filas con moneda, fecha y monto en el orden original.
+
+    La tabla de tasas solo vive durante esta operación. Las fechas sin tasa
+    exacta conservan la política del proveedor y el fallback histórico.
+    """
+    destino = validar_moneda(destino)
+    fechas: dict[str, set[date]] = {}
+    for fila in filas:
+        base = validar_moneda(fila.moneda)
+        fechas.setdefault(base, set()).add(fila.fecha)
+
+    tasas: dict[tuple[str, date], TasaOut] = {}
+    for base, dias in fechas.items():
+        if base != destino:
+            for tasa in await repository.obtener_lote(db, base, destino, dias):
+                tasas[base, tasa.rate_date] = _a_tasa_out(tasa, "cache")
+
+        # Las fechas antiguas pueden servir de respaldo en fines de semana.
+        for dia in sorted(dias):
+            if (base, dia) in tasas:
+                continue
+            if base == destino:
+                tasas[base, dia] = await obtener_tasa(db, base, destino, dia)
+            else:
+                tasas[base, dia] = await _consultar_proveedor(db, base, destino, dia)
+
+    return [
+        _convertir(fila.monto, tasas[validar_moneda(fila.moneda), fila.fecha]) for fila in filas
+    ]

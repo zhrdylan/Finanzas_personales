@@ -5,30 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Flux — Aplicación de finanzas personales: movimientos, categorías, metas de ahorro, análisis predictivo y moneda configurable.">
   <title>Flux — Tu dinero, en movimiento</title>
-  <link rel="icon" href="/static/img/favicon.ico">
-
-  <!-- CSS modular  -->
-  <link rel="stylesheet" href="/static/css/tokens.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/reset.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/base.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/utilities.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/layout.css?v=2.5">
-  <link rel="stylesheet" href="/static/css/components/buttons.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/components/forms.css?v=2.3">
-  <link rel="stylesheet" href="/static/css/components/cards.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/components/tables.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/components/badges.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/components/modals.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/components/drawer.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/components/toast.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/auth.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/panel.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/movimientos.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/views/categorias.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/metas.css?v=2.6">
-  <link rel="stylesheet" href="/static/css/views/analisis.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/views/perfil.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/responsive.css?v=2.2">
+  <link rel="icon" href="{{icon-ui.png}}">
+  <script>{{tema.js}}</script>
+  <link rel="stylesheet" href="{{flux.css}}">
+  <link rel="preload" as="image" href="{{logo-ui.webp}}">
+  <link rel="modulepreload" href="/static/js/app.js">
+  <link rel="modulepreload" href="/static/js/core/router.js">
+  <link rel="modulepreload" href="/static/js/core/sesion.js">
+  <link rel="modulepreload" href="/static/js/core/config.js">
+  <link rel="modulepreload" href="/static/js/core/api.js">
+  <link rel="modulepreload" href="/static/js/core/inactividad.js">
+  <link rel="modulepreload" href="/static/js/services/endpoints.js">
+  <link rel="modulepreload" href="/static/js/utils/dom.js">
+  <link rel="modulepreload" href="/static/js/utils/formato.js">
+  <link rel="modulepreload" href="/static/js/utils/ui.js">
+  <link rel="modulepreload" href="/static/js/modules/auth/auth.js">
+  <link rel="modulepreload" href="/static/js/utils/formularios.js">
+  <link rel="modulepreload" href="/static/js/utils/clave.js">
 </head>
 <body>
   <a class="enlace-saltar" href="#contenido-main">Saltar al contenido principal</a>
@@ -42,10 +35,31 @@
   </div>
 
   <!-- ========================= VISTA: INICIAR SESIÓN / REGISTRO ========================= -->
+  <template id="tpl-tema">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="tema-system">
+        <rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/>
+        <path d="M12 17v4m-4 0h8"/>
+      </g>
+      <g class="tema-light">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+      </g>
+      <path class="tema-dark" d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>
+    </svg>
+    <select aria-label="Tema de la aplicación">
+      <option value="light">Claro</option>
+      <option value="dark">Oscuro</option>
+      <option value="system">Sistema</option>
+    </select>
+  </template>
+
   <template id="tpl-auth">
     <main class="auth-fondo">
       <section class="tarjeta auth-tarjeta" aria-labelledby="auth-titulo">
-        <img class="auth-logo" src="/static/img/logo-icon.png" alt="Flux" width="56" height="56">
+        <flux-tema class="btn-circular"></flux-tema>
+        <img class="auth-logo" src="{{logo-ui.webp}}" alt="Flux" width="56" height="56">
         <h1 id="auth-titulo">Flux</h1>
         <p class="auth-eslogan">Tu dinero, en movimiento</p>
 
@@ -67,6 +81,10 @@
             <input id="login-password" name="password" type="password"
                    autocomplete="current-password" required placeholder="Tu contraseña">
             <p class="campo-error" id="err-login-password" role="alert" hidden></p>
+          </div>
+          <div class="recordar-sesion">
+            <label><input id="recordarme" type="checkbox" aria-describedby="recordarme-ayuda"> Recordarme en este dispositivo</label>
+            <small id="recordarme-ayuda">Hasta 7 días. La sesión se cierra tras 15 minutos de inactividad.</small>
           </div>
           <p class="alerta alerta-error" id="login-alerta" role="alert" hidden></p>
           <button type="submit" class="btn btn-primario btn-bloque">Ingresar a Flux</button>
@@ -130,7 +148,7 @@
 
       <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
         <div class="sidebar-marca">
-          <img class="marca-logo" src="/static/img/logo-icon.png" alt="Flux" width="40" height="40">
+          <img class="marca-logo" src="{{logo-ui.webp}}" alt="Flux" width="40" height="40">
           <div>
             <p class="marca-nombre">Flux</p>
             <p class="marca-eslogan">Tu dinero, en movimiento</p>
@@ -179,6 +197,7 @@
           </div>
 
           <div class="topbar-acciones">
+            <flux-tema class="btn-circular"></flux-tema>
             <div class="campana" id="campana-wrap">
               <button type="button" class="btn-circular" id="btn-campana"
                       aria-label="Notificaciones de anomalías" aria-expanded="false" aria-controls="campana-menu">
@@ -189,14 +208,15 @@
                    aria-label="Notificaciones" hidden></div>
             </div>
 
-            <button type="button" class="btn btn-primario" id="btn-nuevo-movimiento">
+            <button type="button" class="btn btn-primario" id="btn-nuevo-movimiento" aria-label="Nuevo movimiento">
               <i data-icono="mas" aria-hidden="true"></i>
               <small class="ocultar-movil">Nuevo movimiento</small>
               <small class="solo-movil">Nuevo</small>
             </button>
 
-            <button type="button" class="btn-avatar" id="btn-avatar" title="Ver perfil" aria-label="Ver perfil">
-              <i class="avatar avatar-grande" id="avatar-topbar" aria-hidden="true">?</i>
+            <button type="button" class="btn-avatar" id="btn-avatar" title="Ver perfil">
+              <span class="solo-lectores">Ver perfil</span>
+              <i class="avatar avatar-grande" id="avatar-topbar">?</i>
             </button>
           </div>
         </header>
@@ -214,12 +234,13 @@
     <section class="pagina" aria-labelledby="panel-titulo">
       <h2 id="panel-titulo" class="solo-lectores">Resumen financiero</h2>
       <!-- KPIs (bento grid del prototipo) -->
-      <ul class="kpi-rejilla" id="kpis">
+      <div id="error-panel" role="status"></div>
+      <ul class="kpi-rejilla" id="kpis" aria-busy="true">
         <li>
           <article class="tarjeta kpi" aria-labelledby="kpi-ing-titulo">
             <header class="kpi-cabecera">
               <h3 class="kpi-etiqueta" id="kpi-ing-titulo">Total ingresos</h3>
-              <i class="kpi-icono kpi-icono-ingreso" data-icono="flecha-arriba" aria-hidden="true"></i>
+              <i class="kpi-icono kpi-icono-ingreso" data-icono="flechaArriba" aria-hidden="true"></i>
             </header>
             <output class="kpi-valor valor-ingreso" id="kpi-ingresos">—</output>
           </article>
@@ -229,7 +250,7 @@
           <article class="tarjeta kpi" aria-labelledby="kpi-gas-titulo">
             <header class="kpi-cabecera">
               <h3 class="kpi-etiqueta" id="kpi-gas-titulo">Total gastos</h3>
-              <i class="kpi-icono kpi-icono-gasto" data-icono="flecha-abajo" aria-hidden="true"></i>
+              <i class="kpi-icono kpi-icono-gasto" data-icono="flechaAbajo" aria-hidden="true"></i>
             </header>
             <output class="kpi-valor valor-gasto" id="kpi-gastos">—</output>
           </article>
@@ -249,7 +270,7 @@
         </li>
 
         <li>
-          <a class="tarjeta kpi kpi-enlace" id="kpi-prediccion" href="#/analisis" aria-labelledby="kpi-pred-titulo">
+          <a class="tarjeta kpi kpi-enlace" id="kpi-prediccion" href="#/analisis">
             <header class="kpi-cabecera">
               <h3 class="kpi-etiqueta" id="kpi-pred-titulo">Predicción próximo mes</h3>
               <i class="kpi-icono" data-icono="tendencia" aria-hidden="true"></i>
@@ -265,7 +286,7 @@
       <!-- Banner de anomalías detectadas -->
       <section class="tarjeta banner-anomalias" id="banner-anomalias" role="status" hidden>
         <div class="banner-cuerpo">
-          <i class="banner-icono" aria-hidden="true"></i>
+          <i class="banner-icono" data-icono="advertencia" aria-hidden="true"></i>
           <div>
             <h3>Anomalías detectadas</h3>
             <p id="banner-mensaje"></p>
@@ -305,7 +326,7 @@
       <section class="tarjeta tarjeta-tabla" aria-labelledby="recientes-titulo">
         <div class="tabla-cabecera">
           <h3 id="recientes-titulo">Movimientos recientes</h3>
-          <a class="enlace-accion" href="#/movimientos">Ver todos los movimientos <i data-icono="flecha-derecha" aria-hidden="true"></i></a>
+          <a class="enlace-accion" href="#/movimientos">Ver todos los movimientos <i data-icono="flechaDerecha" aria-hidden="true"></i></a>
         </div>
         <div class="tabla-scroll" id="recientes-contenido" aria-live="polite"></div>
       </section>
@@ -448,7 +469,7 @@
       <section class="tarjeta tarjeta-tabla" aria-labelledby="anomalias-titulo">
         <div class="tabla-cabecera">
           <div class="tabla-cabecera-titulo">
-            <i class="banner-icono" aria-hidden="true"></i>
+            <i class="banner-icono" data-icono="advertencia" aria-hidden="true"></i>
             <div>
               <h3 id="anomalias-titulo">Anomalías detectadas</h3>
               <p class="grafico-subtitulo">Desviaciones estadísticas en tus movimientos</p>
@@ -529,10 +550,19 @@
 
       <!-- Preferencias: moneda -->
       <section class="tarjeta" aria-labelledby="pref-moneda-titulo">
-        <h3 id="pref-moneda-titulo">Preferencias de cuenta</h3>
+        <h3 id="pref-moneda-titulo">Preferencias</h3>
         <div class="preferencia-fila">
           <div class="preferencia-datos">
-            <i class="preferencia-icono icono-moneda" aria-hidden="true"></i>
+            <div>
+              <h4>Apariencia</h4>
+              <p>Elige un tema para este navegador. Sistema sigue el modo de tu dispositivo.</p>
+            </div>
+          </div>
+          <flux-tema class="campo"></flux-tema>
+        </div>
+        <div class="preferencia-fila">
+          <div class="preferencia-datos">
+            <i class="preferencia-icono icono-moneda" aria-hidden="true"><i data-icono="monedas"></i></i>
             <div>
               <h4>Moneda de visualización</h4>
               <p>Convierte tus movimientos, metas y reportes con tasas reales.</p>
@@ -608,7 +638,20 @@
   </template>
 
   <!-- Chart.js se sirve localmente (sin CDN): funciona sin internet -->
-  <script src="/static/vendor/chart.umd.js"></script>
-  <script type="module" src="/static/js/app.js?v=2.4"></script>
+  <dialog id="aviso-sesion" class="modal-dialog" aria-labelledby="titulo-sesion" aria-describedby="motivo-sesion">
+    <div class="modal">
+      <div class="modal-cabecera"><h2 id="titulo-sesion">Tu sesión está por expirar</h2></div>
+      <div class="modal-cuerpo">
+        <p id="motivo-sesion"></p>
+        <strong id="cuenta-sesion" role="timer"></strong>
+        <p id="error-sesion" role="alert"></p>
+      </div>
+      <div class="modal-pie">
+        <button type="button" id="salir-sesion" class="btn btn-fantasma">Cerrar sesión</button>
+        <button type="button" id="continuar-sesion" class="btn btn-primario" autofocus>Continuar sesión</button>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

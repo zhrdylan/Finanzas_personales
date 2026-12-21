@@ -1,29 +1,25 @@
-"""Servicio del módulo auth: login, rotación de tokens y logout.
+"""Sesiones con rotación de credenciales y dos límites independientes."""
 
-Flujo de tokens:
-1. ``POST /auth/login``  -> access_token (30 min) + refresh_token (7 días).
-2. El refresh token se guarda HASHEADO (SHA-256) en la BD: se puede revocar.
-3. ``POST /auth/refresh`` -> rota el refresh token (el anterior queda
-   revocado) y emite un access token nuevo.
-4. ``POST /auth/logout``  -> revoca el refresh token indicado.
-"""
+from datetime import timedelta
+from math import ceil
 
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import utcnow
 from app.core.security import (
     crear_access_token,
-    crear_refresh_token,
-    decodificar_token,
+    generar_token_opaco,
     hash_password,
     hash_token,
     verify_password,
 )
 from app.modules.auth import repository
 from app.modules.auth.google import derivar_username_base
-from app.modules.auth.schemas import RefreshRequest, TokenOut
+from app.modules.auth.models import RefreshToken
+from app.modules.auth.schemas import EstadoSesion, TokenOut
 from app.modules.users import repository as usuarios_repo
 from app.modules.users import service as usuarios_service
 from app.modules.users.models import User
@@ -46,18 +42,76 @@ _ERROR_SESION = HTTPException(
 )
 
 
-async def _emitir_tokens(db: AsyncSession, usuario: User) -> TokenOut:
-    """Crea el par de tokens y registra el refresh (hash) en la BD."""
-    access = crear_access_token(usuario.id)
-    refresh, expiracion = crear_refresh_token(usuario.id)
-    await repository.guardar_refresh(db, usuario.id, hash_token(refresh), expiracion)
+def estado(sesion: RefreshToken) -> EstadoSesion:
+    ahora = utcnow().replace(microsecond=0)
+    if not sesion.vigente(ahora):
+        raise _ERROR_SESION
+    return EstadoSesion(
+        session_id=sesion.id,
+        idle_in=ceil((sesion.limite_inactivo - ahora).total_seconds()),
+        absolute_in=ceil((sesion.expira - ahora).total_seconds()),
+    )
 
+
+async def emitir(
+    db: AsyncSession, usuario: User, sesion: RefreshToken | None = None, *, recordarme: bool = False
+) -> tuple[TokenOut, str, int | None]:
+    secreto = generar_token_opaco()
+    if sesion is None:
+        ahora = utcnow().replace(microsecond=0)
+        vida = (
+            timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+            if recordarme
+            else timedelta(hours=settings.SESSION_MAX_HOURS)
+        )
+        sesion = RefreshToken(
+            usuario_id=usuario.id,
+            token_hash=hash_token(secreto),
+            expira=ahora + vida,
+            ultima_actividad=ahora,
+            recordarme=recordarme,
+        )
+        await repository.guardar_sesion(db, sesion)
+    else:
+        # El id y los plazos sobreviven a la rotación de la cookie.
+        sesion.token_hash = hash_token(secreto)
     preferencia = await usuarios_repo.obtener_preferencia(db, usuario.id)
-    return TokenOut(
-        access_token=access,
-        refresh_token=refresh,
+    tiempos = estado(sesion)
+    salida = TokenOut(
+        **tiempos.model_dump(),
+        access_token=crear_access_token(usuario.id, sesion.id, sesion.expira),
         usuario=usuarios_service.a_out(usuario, preferencia.moneda),
     )
+    return salida, secreto, tiempos.absolute_in if sesion.recordarme else None
+
+
+async def resolver(
+    db: AsyncSession, secreto: str, esperado: str | None
+) -> tuple[RefreshToken, User]:
+    sesion = (
+        await repository.buscar_por_hash_para_actualizar(db, hash_token(secreto))
+        if secreto
+        else None
+    )
+    if (
+        sesion is None
+        or not sesion.vigente(utcnow())
+        or (esperado is not None and esperado != str(sesion.id))
+    ):
+        raise _ERROR_SESION
+    usuario = await db.get(User, sesion.usuario_id)
+    if usuario is None or not usuario.is_active:
+        raise _ERROR_SESION
+    return sesion, usuario
+
+
+async def cerrar_sesion(db: AsyncSession, secreto: str, esperado: str | None = None) -> None:
+    if secreto:
+        sesion = await repository.buscar_por_hash_para_actualizar(db, hash_token(secreto))
+        if sesion and esperado is not None and esperado != str(sesion.id):
+            raise _ERROR_SESION
+        if sesion and sesion.revocado is None:
+            sesion.revocado = utcnow()
 
 
 async def registrar(db: AsyncSession, datos: UserCreate) -> User:
@@ -65,8 +119,8 @@ async def registrar(db: AsyncSession, datos: UserCreate) -> User:
     return await usuarios_service.registrar(db, datos)
 
 
-async def autenticar(db: AsyncSession, identificador: str, password: str) -> TokenOut:
-    """Autentica con usuario o correo + contraseña y emite tokens.
+async def autenticar(db: AsyncSession, identificador: str, password: str) -> User:
+    """Autentica con usuario o correo + contraseña.
 
     La comparación bcrypt se ejecuta SIEMPRE (aunque el usuario no exista)
     para igualar el tiempo de respuesta entre ambos casos.
@@ -80,55 +134,10 @@ async def autenticar(db: AsyncSession, identificador: str, password: str) -> Tok
     )
     password_ok = verify_password(password, hash_a_verificar)
 
-    if usuario is None or not password_ok or not usuario.is_active:
+    if usuario is None or not usuario.hashed_password or not password_ok or not usuario.is_active:
         raise _ERROR_CREDENCIALES
 
-    return await _emitir_tokens(db, usuario)
-
-
-async def renovar(db: AsyncSession, datos: RefreshRequest) -> TokenOut:
-    """Intercambia un refresh token válido por un par nuevo (rotación).
-
-    La fila del token se lee con bloqueo pesimista (``FOR UPDATE``) dentro
-    de la transacción que gestiona ``get_db``: dos peticiones paralelas con
-    el mismo refresh se serializan y solo una prospera (la otra ve el token
-    ya revocado y recibe 401).
-    """
-    usuario_id = decodificar_token(datos.refresh_token, tipo_esperado="refresh")
-    registro = None
-    if usuario_id is not None:
-        registro = await repository.buscar_por_hash_para_actualizar(
-            db, hash_token(datos.refresh_token)
-        )
-
-    es_valido = (
-        usuario_id is not None
-        and registro is not None
-        and registro.usuario_id == usuario_id
-        and registro.revocado is None  # no revocado (logout)
-        and registro.expira > utcnow()  # no expirado
-    )
-    if not es_valido:
-        raise _ERROR_SESION
-
-    usuario = await db.get(User, usuario_id)
-    if usuario is None or not usuario.is_active:
-        raise _ERROR_SESION
-
-    # Rotación: el token presentado queda revocado y se emite uno nuevo.
-    await repository.revocar(db, registro)
-    return await _emitir_tokens(db, usuario)
-
-
-async def cerrar_sesion(db: AsyncSession, usuario: User, datos: RefreshRequest) -> None:
-    """Revoca el refresh token indicado (idempotente).
-
-    Nunca revoca un token de otro usuario: el filtro por usuario_id sale
-    del JWT (prevención de IDOR).
-    """
-    registro = await repository.buscar_por_hash(db, hash_token(datos.refresh_token))
-    if registro is not None and registro.usuario_id == usuario.id:
-        await repository.revocar(db, registro)
+    return usuario
 
 
 async def cerrar_sesion_en_todos(db: AsyncSession, usuario: User) -> None:
@@ -136,8 +145,8 @@ async def cerrar_sesion_en_todos(db: AsyncSession, usuario: User) -> None:
     await repository.revocar_todos(db, usuario.id)
 
 
-async def autenticar_con_google(db: AsyncSession, claims: dict) -> TokenOut:
-    """Autentica con un ID token de Google ya verificado y emite tokens.
+async def autenticar_con_google(db: AsyncSession, claims: dict) -> User:
+    """Autentica con un ID token de Google ya verificado.
 
     ``claims`` viene de ``google.verificar_id_token`` (firma, audiencia y
     expiración ya comprobadas). Aquí solo se aplica la política de cuenta:
@@ -169,7 +178,7 @@ async def autenticar_con_google(db: AsyncSession, claims: dict) -> TokenOut:
 
     if not usuario.is_active:
         raise _ERROR_SESION
-    return await _emitir_tokens(db, usuario)
+    return usuario
 
 
 async def _crear_cuenta_google(
@@ -220,3 +229,13 @@ async def _crear_cuenta_google(
     if existente is not None:
         return existente
     raise _ERROR_SESION
+
+
+async def registrar_actividad(db: AsyncSession, sesion: RefreshToken) -> EstadoSesion:
+    ahora = utcnow().replace(microsecond=0)
+    if not sesion.vigente(ahora):
+        raise _ERROR_SESION
+    sesion.ultima_actividad = ahora
+    salida = estado(sesion)
+    await db.commit()
+    return salida

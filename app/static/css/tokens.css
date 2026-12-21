@@ -9,7 +9,7 @@
   --color-superficie: #ffffff;       /* tarjetas */
   --color-texto: #0d1843;            /* navy principal */
   --color-texto-medio: #424655;
-  --color-texto-suave: #737686;
+  --color-texto-suave: #676b7c;
   --color-borde: #c2c6d7;
 
   --color-primario: #0053ce;         /* azul Flux */
@@ -18,10 +18,10 @@
   --color-menta: #55ddac;
   --color-menta-suave: #75fac7;
 
-  --color-verde: #0B8A64;            /* ingresos */
-  --color-verde-suave: #008561;
+  --color-verde: #087858;            /* ingresos */
+  --color-verde-suave: #006e51;
   --color-verde-profundo: #00694c;
-  --color-rojo: #E5484D;             /* gastos */
+  --color-rojo: #c73242;             /* gastos */
   --color-rojo-fuerte: #ba1a1a;
 
   --color-lavanda: #ececff;          /* fondos de control tipo toggle */
@@ -30,7 +30,7 @@
   --color-crema: #f0efff;            /* anillos de gráficos */
 
   --color-amarillo-suave: #FEF3C7;
-  --color-amarillo-fuerte: #D97706;
+  --color-amarillo-fuerte: #955007;
   --color-rojo-suave: #ffdad6;
 
   /* ---------- Tipografía ---------- */
@@ -56,4 +56,60 @@
 
   /* ---------- Transiciones ---------- */
   --transicion: 180ms ease;
+}
+
+:root {
+  color-scheme: light;
+  --color-navegacion: #0d1843;
+  --color-barra: rgba(255, 255, 255, 0.95);
+  --color-boton: #0053ce;
+  --color-boton-hover: #0040a2;
+  --color-pista: #f1f4f9;
+  --color-fila-hover: rgba(243, 242, 255, 0.6);
+  --borde-suave: rgba(194, 198, 215, 0.3);
+  --borde-control: rgba(194, 198, 215, 0.6);
+  --tinte-error: 255, 218, 214;
+  --grafico-grilla: rgba(194, 198, 215, 0.25);
+  --grafico-tooltip: #0d1843;
+}
+
+/* El modo efectivo incluye la elección automática del sistema operativo. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-fondo: #0b1120;
+  --color-navegacion: #0f172a;
+  --color-barra: rgba(15, 23, 42, 0.96);
+  --color-superficie: #151f32;
+  --color-nube: #1e293b;
+  --color-lavanda: #0f172a;
+  --color-lila: #233450;
+  --color-crema: #2d3b50;
+  --color-borde: #2d3b50;
+  --borde-suave: var(--color-borde);
+  --borde-control: #586b87;
+  --color-pista: var(--color-fondo);
+  --color-fila-hover: var(--color-nube);
+  --color-texto: #f1f5f9;
+  --color-texto-medio: #cbd5e1;
+  --color-texto-suave: #94a3b8;
+  --color-primario: #83baff;
+  --color-primario-hover: #b4d6ff;
+  --color-boton: #2563eb;
+  --color-boton-hover: #1d4ed8;
+  --color-menta: #34d399;
+  --color-verde: #34d399;
+  --color-verde-suave: #6ee7b7;
+  --color-verde-profundo: #a7f3d0;
+  --color-rojo: #fb7185;
+  --color-rojo-fuerte: #fda4af;
+  --color-rojo-suave: #482236;
+  --tinte-error: 104, 34, 58;
+  --color-amarillo-suave: #41331b;
+  --color-amarillo-fuerte: #fbbf24;
+  --gradiente-flujo: linear-gradient(90deg, #83baff, #51d9fe, #55ddac);
+  --grafico-grilla: var(--color-borde);
+  --grafico-tooltip: #334155;
+  --sombra-tarjeta: 0 4px 16px rgba(0, 0, 0, 0.14);
+  --sombra-tarjeta-lg: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --sombra-suave: 0 1px 2px rgba(0, 0, 0, 0.12);
 }

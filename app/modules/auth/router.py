@@ -2,20 +2,21 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.core.config import settings
 from app.core.deps import DB
 from app.core.rate_limit import limiter
 from app.modules.auth import service
+from app.modules.auth.cookies import COOKIE, enviar_cookie, exigir_origen
 from app.modules.auth.dependencies import UsuarioActual
 from app.modules.auth.google import verificar_id_token
-from app.modules.auth.schemas import GoogleConfigOut, GoogleLoginRequest, RefreshRequest, TokenOut
+from app.modules.auth.schemas import EstadoSesion, GoogleConfigOut, GoogleLoginRequest, TokenOut
 from app.modules.users.models import User
 from app.modules.users.schemas import UserCreate, UserOut
 
-router = APIRouter(prefix="/auth", tags=["autenticación"])
+router = APIRouter(prefix="/auth", tags=["autenticación"], dependencies=[Depends(exigir_origen)])
 
 
 @router.post(
@@ -36,9 +37,11 @@ async def registro(datos: UserCreate, db: DB) -> User:
 )
 @limiter.limit(settings.LOGIN_RATE_LIMIT)
 async def login(
-    request: Request,  # noqa: ARG001 - requerido por slowapi (clave del limiter)
+    request: Request,
+    response: Response,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: DB,
+    recordarme: Annotated[bool, Form()] = False,
 ) -> TokenOut:
     """Autentica con usuario o correo + contraseña.
 
@@ -46,13 +49,38 @@ async def login(
     con LOGIN_RATE_LIMIT). El mensaje de error es genérico: no revela si
     falló el usuario o la contraseña.
     """
-    return await service.autenticar(db, form.username, form.password)
+    usuario = await service.autenticar(db, form.username, form.password)
+    return await iniciar(request, response, db, usuario, recordarme)
 
 
-@router.post("/refresh", response_model=TokenOut, summary="Renovar tokens (rotación)")
-async def refresh(datos: RefreshRequest, db: DB) -> TokenOut:
-    """Intercambia un refresh token válido por un par nuevo (rotación de un solo uso)."""
-    return await service.renovar(db, datos)
+async def iniciar(
+    request: Request, response: Response, db: DB, usuario: User, recordarme: bool
+) -> TokenOut:
+    await service.cerrar_sesion(db, request.cookies.get(COOKIE, ""))
+    salida, secreto, edad = await service.emitir(db, usuario, recordarme=recordarme)
+    await db.commit()
+    enviar_cookie(request, response, secreto, edad)
+    return salida
+
+
+@router.post("/refresh", response_model=TokenOut)
+async def refresh(request: Request, response: Response, db: DB) -> TokenOut:
+    sesion, usuario = await service.resolver(
+        db, request.cookies.get(COOKIE, ""), request.headers.get("x-flux-session")
+    )
+    salida, secreto, edad = await service.emitir(db, usuario, sesion)
+    await db.commit()
+    enviar_cookie(request, response, secreto, edad)
+    return salida
+
+
+@router.post("/actividad", response_model=EstadoSesion)
+async def actividad(request: Request, response: Response, db: DB) -> EstadoSesion:
+    sesion, _ = await service.resolver(
+        db, request.cookies.get(COOKIE, ""), request.headers.get("x-flux-session", "")
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return await service.registrar_actividad(db, sesion)
 
 
 @router.get(
@@ -75,7 +103,8 @@ async def google_config() -> GoogleConfigOut:
 )
 @limiter.limit(settings.LOGIN_RATE_LIMIT)
 async def login_google(
-    request: Request,  # noqa: ARG001 - requerido por slowapi (clave del limiter)
+    request: Request,
+    response: Response,
     datos: GoogleLoginRequest,
     db: DB,
 ) -> TokenOut:
@@ -91,7 +120,8 @@ async def login_google(
             detail="Sesión expirada o token inválido. Inicia sesión de nuevo.",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return await service.autenticar_con_google(db, claims)
+    usuario = await service.autenticar_con_google(db, claims)
+    return await iniciar(request, response, db, usuario, datos.recordarme)
 
 
 @router.post(
@@ -99,21 +129,18 @@ async def login_google(
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Cerrar sesión (revoca el refresh token)",
 )
-async def logout(
-    datos: RefreshRequest,
-    usuario: UsuarioActual,
-    db: DB,
+async def logout(request: Request, response: Response, db: DB) -> None:
+    await service.cerrar_sesion(
+        db, request.cookies.get(COOKIE, ""), request.headers.get("x-flux-session")
+    )
+    await db.commit()
+    enviar_cookie(request, response)
+
+
+@router.post("/logout-todos", status_code=204)
+async def logout_todos(
+    request: Request, response: Response, usuario: UsuarioActual, db: DB
 ) -> None:
-    """Revoca el refresh token indicado (idempotente). El access token
-    expira solo, por diseño, en pocos minutos."""
-    await service.cerrar_sesion(db, usuario, datos)
-
-
-@router.post(
-    "/logout-todos",
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Cerrar sesión en todos los dispositivos",
-)
-async def logout_todos(usuario: UsuarioActual, db: DB) -> None:
-    """Revoca TODOS los refresh tokens activos del usuario autenticado."""
     await service.cerrar_sesion_en_todos(db, usuario)
+    await db.commit()
+    enviar_cookie(request, response)

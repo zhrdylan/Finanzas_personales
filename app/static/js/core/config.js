@@ -4,10 +4,6 @@
 
 export const API_BASE = "/api/v1";
 
-/** Claves de almacenamiento local de la sesión. */
-export const CLAVE_TOKENS = "flux.tokens";
-export const CLAVE_USUARIO = "flux.usuario";
-
 /** Ruta tras iniciar sesión y a la que se vuelve al cerrarla. */
 export const RUTA_INICIO = "/panel";
 

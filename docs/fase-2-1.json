@@ -1,0 +1,130 @@
+{
+  "fase1": {
+    "lighthouse": [
+      {
+        "score": 84.0,
+        "lcp_ms": 4238,
+        "requests": 50,
+        "transfer_bytes": 472794
+      },
+      {
+        "score": 84.0,
+        "lcp_ms": 4236,
+        "requests": 50,
+        "transfer_bytes": 472794
+      },
+      {
+        "score": 84.0,
+        "lcp_ms": 4235,
+        "requests": 50,
+        "transfer_bytes": 472794
+      }
+    ],
+    "browser_ms": [
+      {
+        "run": 1,
+        "form": 123,
+        "submit_to_balance": 622,
+        "submit_to_rows": 636,
+        "login_end_to_rows": 330,
+        "reload_rows": 326
+      },
+      {
+        "run": 2,
+        "form": 111,
+        "submit_to_balance": 601,
+        "submit_to_rows": 615,
+        "login_end_to_rows": 340,
+        "reload_rows": 319
+      },
+      {
+        "run": 3,
+        "form": 117,
+        "submit_to_balance": 693,
+        "submit_to_rows": 723,
+        "login_end_to_rows": 376,
+        "reload_rows": 466
+      },
+      {
+        "run": 4,
+        "form": 140,
+        "submit_to_balance": 690,
+        "submit_to_rows": 706,
+        "login_end_to_rows": 383,
+        "reload_rows": 361
+      },
+      {
+        "run": 5,
+        "form": 108,
+        "submit_to_balance": 572,
+        "submit_to_rows": 585,
+        "login_end_to_rows": 302,
+        "reload_rows": 308
+      }
+    ]
+  },
+  "fase2_1": {
+    "lighthouse": [
+      {
+        "score": 100,
+        "lcp_ms": 1284,
+        "requests": 18,
+        "transfer_bytes": 50735
+      },
+      {
+        "score": 100,
+        "lcp_ms": 1379,
+        "requests": 18,
+        "transfer_bytes": 50735
+      },
+      {
+        "score": 100,
+        "lcp_ms": 1266,
+        "requests": 18,
+        "transfer_bytes": 50735
+      }
+    ],
+    "browser_ms": [
+      {
+        "run": 1,
+        "form": 49,
+        "submit_to_balance": 574,
+        "submit_to_rows": 342,
+        "login_end_to_rows": 53,
+        "reload_rows": 74
+      },
+      {
+        "run": 2,
+        "form": 53,
+        "submit_to_balance": 665,
+        "submit_to_rows": 376,
+        "login_end_to_rows": 60,
+        "reload_rows": 56
+      },
+      {
+        "run": 3,
+        "form": 71,
+        "submit_to_balance": 617,
+        "submit_to_rows": 363,
+        "login_end_to_rows": 72,
+        "reload_rows": 77
+      },
+      {
+        "run": 4,
+        "form": 71,
+        "submit_to_balance": 700,
+        "submit_to_rows": 398,
+        "login_end_to_rows": 68,
+        "reload_rows": 72
+      },
+      {
+        "run": 5,
+        "form": 68,
+        "submit_to_balance": 618,
+        "submit_to_rows": 373,
+        "login_end_to_rows": 55,
+        "reload_rows": 70
+      }
+    ]
+  }
+}

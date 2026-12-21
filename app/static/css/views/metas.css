@@ -76,7 +76,7 @@
   gap: 10px;
   padding-top: 14px;
   margin-top: auto;
-  border-top: 1px solid rgba(194, 198, 215, 0.3);
+  border-top: 1px solid var(--borde-suave);
   font-size: 12px;
   color: var(--color-texto-suave);
 }

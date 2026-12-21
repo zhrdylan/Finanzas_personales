@@ -5,9 +5,9 @@
 
 import { api } from "../../services/endpoints.js";
 import { el, ICONOS } from "../../utils/dom.js";
-import { dinero, dineroConSigno, fechaCorta, mesActual, etiquetaMes } from "../../utils/formato.js";
-import { estadoError, estadoVacio, toast } from "../../utils/ui.js";
-import { crearDona, crearLinea, destruir } from "./graficos.js";
+import { dinero, dineroConSigno, fechaCorta, mesActual } from "../../utils/formato.js";
+import { estadoError } from "../../utils/ui.js";
+import { cargarChart, crearDona, crearLinea } from "./graficos.js";
 
 /** Icono de figura para la celda de concepto. */
 function iconoMovimiento(tipo) {
@@ -52,7 +52,7 @@ function mesValidoOMesActual(valor) {
   return PATRON_MES.test(valor || "") ? valor : mesActual();
 }
 
-export async function montarPanel(main) {
+export function montarPanel(main, vista) {
   const inputMes = document.getElementById("input-mes");
   // No pisar el mes elegido por el usuario al volver a la vista; solo
   // inicializar si está vacío o es inválido.
@@ -73,27 +73,20 @@ export async function montarPanel(main) {
   let graficoDona = null;
   let graficoLinea = null;
 
-  async function cargar(mes) {
+  const kpis = main.querySelector("#kpis");
+  const errorPanel = main.querySelector("#error-panel");
+  const errorAnalitica = el("div", { id: "error-analitica" });
+  let monedaAnalizada = null;
+
+  async function cargarAnalitica(moneda) {
+    monedaAnalizada = moneda;
+    errorAnalitica.remove();
+    contenedores.banner.hidden = true;
+    contenedores.prediccion.textContent = "…";
+    main.querySelector("#kpi-prediccion").title = "";
     try {
-      const panel = await api.panel.completo(mes);
-      // Totales ya convertidos por el backend; la moneda la indica la respuesta.
-      const moneda = panel.moneda || panel.resumen.moneda || undefined;
-
-      /* ------------------------------- KPIs ------------------------------ */
-      contenedores.ingresos.textContent = dinero(panel.resumen.total_ingresos, moneda);
-      contenedores.gastos.textContent = dinero(panel.resumen.total_gastos, moneda);
-      contenedores.balance.textContent = dinero(panel.resumen.balance, moneda);
-
-      const porcentajeAhorro = panel.resumen.total_ingresos > 0
-        ? Math.round(Number(panel.resumen.balance) / Number(panel.resumen.total_ingresos) * 100)
-        : 0;
-      if (panel.resumen.total_ingresos > 0) {
-        contenedores.ahorro.hidden = false;
-        contenedores.ahorro.textContent = `Ahorro: ${porcentajeAhorro}%`;
-      } else {
-        contenedores.ahorro.hidden = true;
-      }
-
+      const panel = await api.panel.analitica(moneda, vista);
+      if (vista.aborted || monedaAnalizada !== moneda) return;
       if (panel.prediccion.disponible) {
         contenedores.prediccion.textContent = dinero(panel.prediccion.valor_predicho, moneda);
       } else {
@@ -113,12 +106,67 @@ export async function montarPanel(main) {
       } else {
         contenedores.banner.hidden = true;
       }
+    } catch {
+      if (vista.aborted || monedaAnalizada !== moneda) return;
+      contenedores.prediccion.textContent = "—";
+      kpis.after(errorAnalitica);
+      estadoError(errorAnalitica, "No se pudieron cargar la predicción y las anomalías.",
+        el("button", { class: "btn btn-secundario", type: "button",
+          onclick: () => cargarAnalitica(moneda) }, "Reintentar"));
+    }
+  }
+
+  let consulta;
+  vista.addEventListener("abort", () => consulta?.abort(), { once: true });
+  async function cargar(mes) {
+    if (vista.aborted) return;
+    consulta?.abort();
+    consulta = new AbortController();
+    const signal = consulta.signal;
+    kpis.setAttribute("aria-busy", "true");
+    errorPanel.replaceChildren();
+    contenedores.ahorro.hidden = true;
+    graficoDona?.destroy();
+    graficoLinea?.destroy();
+    graficoDona = graficoLinea = null;
+    contenedores.donaLeyenda.replaceChildren();
+    main.querySelector(".estado-vacio-dona")?.remove();
+    for (const key of ["ingresos", "gastos", "balance"]) {
+      contenedores[key].textContent = "—";
+    }
+    const chart = cargarChart().then(() => true, () => false);
+    try {
+      const panel = await api.panel.base(mes, signal);
+      if (signal.aborted) return;
+      kpis.setAttribute("aria-busy", "false");
+      // Totales ya convertidos por el backend; la moneda la indica la respuesta.
+      const moneda = panel.moneda || panel.resumen.moneda || undefined;
+
+      /* ------------------------------- KPIs ------------------------------ */
+      contenedores.ingresos.textContent = dinero(panel.resumen.total_ingresos, moneda);
+      contenedores.gastos.textContent = dinero(panel.resumen.total_gastos, moneda);
+      contenedores.balance.textContent = dinero(panel.resumen.balance, moneda);
+
+      const porcentajeAhorro = panel.resumen.total_ingresos > 0
+        ? Math.round(Number(panel.resumen.balance) / Number(panel.resumen.total_ingresos) * 100)
+        : 0;
+      if (panel.resumen.total_ingresos > 0) {
+        contenedores.ahorro.hidden = false;
+        contenedores.ahorro.textContent = `Ahorro: ${porcentajeAhorro}%`;
+      } else {
+        contenedores.ahorro.hidden = true;
+      }
+
+      // La predicción usa el historial completo y no depende del mes seleccionado.
+      if (monedaAnalizada !== moneda) cargarAnalitica(moneda);
 
       /* ------------------------------ Gráficos ---------------------------- */
-      graficoDona?.destroy();
-      graficoDona = null;
-      graficoLinea?.destroy();
-      graficoLinea = null;
+      const listo = await chart;
+      if (signal.aborted) return;
+      if (!listo) {
+        errorPanel.textContent = "No se cargaron los gráficos. Recarga la página para reintentar.";
+        return;
+      }
 
       const dona = panel.gastos_por_categoria.filter((c) => Number(c.total) > 0);
       const canvasDona = main.querySelector("#grafico-dona");
@@ -155,8 +203,22 @@ export async function montarPanel(main) {
         graficoLinea = crearLinea(canvasLinea, panel.evolucion, (v) => dinero(v, moneda));
       }
 
-      /* ------------------------ Movimientos recientes ---------------------- */
-      const recientes = await api.movimientos.listar({ pagina: 1, por_pagina: 5 });
+    } catch (error) {
+      if (signal.aborted) return;
+      kpis.setAttribute("aria-busy", "false");
+      estadoError(errorPanel, "No se pudo cargar el resumen.",
+        el("button", { class: "btn btn-secundario", type: "button", onclick: () => cargar(mes) }, "Reintentar"));
+    }
+  }
+
+  // La lista global no depende del mes seleccionado.
+  async function cargarRecientes() {
+    contenedores.recientes.setAttribute("aria-busy", "true");
+    contenedores.recientes.replaceChildren(...Array.from({ length: 5 }, () =>
+      el("div", { class: "fila-cargando", "aria-hidden": "true" })));
+    try {
+      const recientes = await api.movimientos.listar({ pagina: 1, por_pagina: 5 }, vista);
+      if (vista.aborted) return;
       if (!recientes.items.length) {
         contenedores.recientes.replaceChildren(
           el("div", { class: "estado" },
@@ -178,9 +240,11 @@ export async function montarPanel(main) {
         contenedores.recientes.replaceChildren(tabla);
       }
     } catch (error) {
-      estadoError(contenedores.recientes, `No se pudo cargar el panel: ${error.message}`,
-        el("button", { class: "btn btn-secundario", type: "button", onclick: () => cargar(mesActual()) }, "Reintentar"));
-      toast("Error al cargar el panel", "error");
+      if (vista.aborted) return;
+      estadoError(contenedores.recientes, `No se pudieron cargar los movimientos: ${error.message}`,
+        el("button", { class: "btn btn-secundario", type: "button", onclick: cargarRecientes }, "Reintentar"));
+    } finally {
+      contenedores.recientes.setAttribute("aria-busy", "false");
     }
   }
 
@@ -197,7 +261,8 @@ export async function montarPanel(main) {
   // KPI de predicción ya es un <a href="#/analisis"> en la plantilla:
   // la navegación es nativa, sin listener clicable sobre article.
 
-  await cargar(mesValidoOMesActual(inputMes.value));
+  cargarRecientes();
+  cargar(mesValidoOMesActual(inputMes.value));
 
   // Limpieza al abandonar la vista
   return () => {
