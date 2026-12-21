@@ -1,0 +1,497 @@
+{
+  "base": "48bfbdf47843d10819905ceb6a3b5e95839b77a8",
+  "date": "2026-12-21",
+  "unit_time": "ms",
+  "lighthouse_public": [
+    {
+      "score": 87,
+      "fcp": 1499,
+      "lcp": 2046,
+      "observed_lcp": 6031,
+      "cls": 0.0974,
+      "speed_index": 9560,
+      "requests": 55,
+      "own": 49,
+      "own_bytes": 739957,
+      "own_transfer": 461641
+    },
+    {
+      "score": 89,
+      "fcp": 1505,
+      "lcp": 1975,
+      "observed_lcp": 4831,
+      "cls": 0.0974,
+      "speed_index": 8011,
+      "requests": 55,
+      "own": 49,
+      "own_bytes": 739957,
+      "own_transfer": 461615
+    },
+    {
+      "score": 94,
+      "fcp": 1461,
+      "lcp": 1919,
+      "observed_lcp": 2392,
+      "cls": 0.0974,
+      "speed_index": 4701,
+      "requests": 55,
+      "own": 49,
+      "own_bytes": 739957,
+      "own_transfer": 461665
+    }
+  ],
+  "lighthouse_local": [
+    {
+      "score": 85,
+      "fcp": 1991,
+      "lcp": 4139,
+      "observed_lcp": 357,
+      "cls": 0,
+      "speed_index": 1991,
+      "requests": 49,
+      "own": 49,
+      "own_bytes": 739819,
+      "own_transfer": 470296
+    },
+    {
+      "score": 85,
+      "fcp": 1987,
+      "lcp": 4132,
+      "observed_lcp": 233,
+      "cls": 0,
+      "speed_index": 1987,
+      "requests": 49,
+      "own": 49,
+      "own_bytes": 739819,
+      "own_transfer": 470296
+    },
+    {
+      "score": 85,
+      "fcp": 1983,
+      "lcp": 4123,
+      "observed_lcp": 174,
+      "cls": 0,
+      "speed_index": 1983,
+      "requests": 49,
+      "own": 49,
+      "own_bytes": 739819,
+      "own_transfer": 470296
+    }
+  ],
+  "browser": [
+    {
+      "run": 0,
+      "path": "/",
+      "form": 139,
+      "submit_to_balance": 586,
+      "submit_to_rows": 607,
+      "login_end_to_rows": 342,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          139,
+          2
+        ],
+        [
+          "/api/v1/auth/google/config",
+          142,
+          7
+        ],
+        [
+          "/api/v1/auth/login",
+          275,
+          265
+        ],
+        [
+          "/api/v1/panel/completo",
+          569,
+          243
+        ],
+        [
+          "/api/v1/movimientos",
+          861,
+          11
+        ]
+      ],
+      "reload_rows": 381,
+      "reload_api": [
+        "/api/v1/usuarios/me",
+        "/api/v1/panel/completo",
+        "/api/v1/movimientos"
+      ]
+    },
+    {
+      "run": 1,
+      "path": "/",
+      "form": 117,
+      "submit_to_balance": 545,
+      "submit_to_rows": 566,
+      "login_end_to_rows": 308,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          116,
+          4
+        ],
+        [
+          "/api/v1/auth/google/config",
+          119,
+          2
+        ],
+        [
+          "/api/v1/auth/login",
+          199,
+          258
+        ],
+        [
+          "/api/v1/panel/completo",
+          478,
+          235
+        ],
+        [
+          "/api/v1/movimientos",
+          744,
+          19
+        ]
+      ],
+      "reload_rows": 308,
+      "reload_api": [
+        "/api/v1/usuarios/me",
+        "/api/v1/panel/completo",
+        "/api/v1/movimientos"
+      ]
+    },
+    {
+      "run": 2,
+      "path": "/",
+      "form": 112,
+      "submit_to_balance": 594,
+      "submit_to_rows": 606,
+      "login_end_to_rows": 317,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          112,
+          6
+        ],
+        [
+          "/api/v1/auth/google/config",
+          115,
+          7
+        ],
+        [
+          "/api/v1/auth/login",
+          201,
+          289
+        ],
+        [
+          "/api/v1/panel/completo",
+          509,
+          257
+        ],
+        [
+          "/api/v1/movimientos",
+          795,
+          7
+        ]
+      ],
+      "reload_rows": 287,
+      "reload_api": [
+        "/api/v1/usuarios/me",
+        "/api/v1/panel/completo",
+        "/api/v1/movimientos"
+      ]
+    },
+    {
+      "run": 3,
+      "path": "/",
+      "form": 104,
+      "submit_to_balance": 696,
+      "submit_to_rows": 709,
+      "login_end_to_rows": 441,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          103,
+          1
+        ],
+        [
+          "/api/v1/auth/google/config",
+          106,
+          1
+        ],
+        [
+          "/api/v1/auth/login",
+          181,
+          268
+        ],
+        [
+          "/api/v1/panel/completo",
+          465,
+          382
+        ],
+        [
+          "/api/v1/movimientos",
+          877,
+          7
+        ]
+      ],
+      "reload_rows": 305,
+      "reload_api": [
+        "/api/v1/usuarios/me",
+        "/api/v1/panel/completo",
+        "/api/v1/movimientos"
+      ]
+    },
+    {
+      "run": 4,
+      "path": "/",
+      "form": 102,
+      "submit_to_balance": 616,
+      "submit_to_rows": 636,
+      "login_end_to_rows": 364,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          102,
+          1
+        ],
+        [
+          "/api/v1/auth/google/config",
+          106,
+          1
+        ],
+        [
+          "/api/v1/auth/login",
+          201,
+          272
+        ],
+        [
+          "/api/v1/panel/completo",
+          491,
+          292
+        ],
+        [
+          "/api/v1/movimientos",
+          816,
+          9
+        ]
+      ],
+      "reload_rows": 399,
+      "reload_api": [
+        "/api/v1/usuarios/me",
+        "/api/v1/panel/completo",
+        "/api/v1/movimientos"
+      ]
+    },
+    {
+      "run": 5,
+      "path": "/",
+      "form": 106,
+      "submit_to_balance": 619,
+      "submit_to_rows": 632,
+      "login_end_to_rows": 361,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          106,
+          1
+        ],
+        [
+          "/api/v1/auth/google/config",
+          109,
+          3
+        ],
+        [
+          "/api/v1/auth/login",
+          199,
+          270
+        ],
+        [
+          "/api/v1/panel/completo",
+          489,
+          296
+        ],
+        [
+          "/api/v1/movimientos",
+          817,
+          8
+        ]
+      ],
+      "reload_rows": 357,
+      "reload_api": [
+        "/api/v1/usuarios/me",
+        "/api/v1/panel/completo",
+        "/api/v1/movimientos"
+      ]
+    },
+    {
+      "run": 6,
+      "path": "/#/login",
+      "form": 105,
+      "submit_to_balance": 575,
+      "submit_to_rows": 586,
+      "login_end_to_rows": 307,
+      "api": [
+        [
+          "/api/v1/auth/google/config",
+          105,
+          1
+        ],
+        [
+          "/api/v1/auth/login",
+          188,
+          279
+        ],
+        [
+          "/api/v1/panel/completo",
+          489,
+          244
+        ],
+        [
+          "/api/v1/movimientos",
+          762,
+          8
+        ]
+      ]
+    }
+  ],
+  "panel": [
+    {
+      "currency": "COP",
+      "run": 0,
+      "ms": 459.81,
+      "sql": 6,
+      "rates": 0
+    },
+    {
+      "currency": "COP",
+      "run": 1,
+      "ms": 219.78,
+      "sql": 6,
+      "rates": 0
+    },
+    {
+      "currency": "COP",
+      "run": 2,
+      "ms": 238.28,
+      "sql": 6,
+      "rates": 0
+    },
+    {
+      "currency": "COP",
+      "run": 3,
+      "ms": 259.7,
+      "sql": 6,
+      "rates": 0
+    },
+    {
+      "currency": "COP",
+      "run": 4,
+      "ms": 221.96,
+      "sql": 6,
+      "rates": 0
+    },
+    {
+      "currency": "COP",
+      "run": 5,
+      "ms": 290.73,
+      "sql": 6,
+      "rates": 0
+    },
+    {
+      "currency": "USD",
+      "run": 0,
+      "ms": 1071.72,
+      "sql": 1476,
+      "rates": 1470
+    },
+    {
+      "currency": "USD",
+      "run": 1,
+      "ms": 1143.67,
+      "sql": 1476,
+      "rates": 1470
+    },
+    {
+      "currency": "USD",
+      "run": 2,
+      "ms": 1118.66,
+      "sql": 1476,
+      "rates": 1470
+    },
+    {
+      "currency": "USD",
+      "run": 3,
+      "ms": 1231.54,
+      "sql": 1476,
+      "rates": 1470
+    },
+    {
+      "currency": "USD",
+      "run": 4,
+      "ms": 1089.31,
+      "sql": 1476,
+      "rates": 1470
+    },
+    {
+      "currency": "USD",
+      "run": 5,
+      "ms": 1129.44,
+      "sql": 1476,
+      "rates": 1470
+    }
+  ],
+  "analysis": [
+    {
+      "run": 0,
+      "prediction": 19.39,
+      "anomalies": 240.68
+    },
+    {
+      "run": 1,
+      "prediction": 5.2,
+      "anomalies": 201.32
+    },
+    {
+      "run": 2,
+      "prediction": 5.4,
+      "anomalies": 206.41
+    },
+    {
+      "run": 3,
+      "prediction": 4.58,
+      "anomalies": 184.78
+    },
+    {
+      "run": 4,
+      "prediction": 4.99,
+      "anomalies": 222.14
+    },
+    {
+      "run": 5,
+      "prediction": 6.11,
+      "anomalies": 181.91
+    }
+  ],
+  "imports": [
+    {
+      "app.main": 2038.4,
+      "app.modules.analysis.motor": 981.64,
+      "pandas": 209.04,
+      "sklearn.ensemble": 770.37
+    },
+    {
+      "app.main": 2297.91,
+      "app.modules.analysis.motor": 1223.85,
+      "pandas": 256.28,
+      "sklearn.ensemble": 964.99
+    },
+    {
+      "app.main": 2116.25,
+      "app.modules.analysis.motor": 1220.43,
+      "pandas": 255.49,
+      "sklearn.ensemble": 962.31
+    }
+  ]
+}
