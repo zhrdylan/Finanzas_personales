@@ -17,7 +17,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: var(--color-texto);
+  background: var(--color-navegacion);
   color: #fff;
   padding: 12px 16px;
   border-radius: var(--radio-control);

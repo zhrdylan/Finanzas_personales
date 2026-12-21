@@ -8,6 +8,41 @@ export function cargarChart() {
  * Encapsula la construcción y destrucción de los gráficos.
  */
 
+/** CSS controla la paleta de los canvas igual que la de sus leyendas. */
+function aplicarPaleta({ type, data, options }) {
+  const estilos = getComputedStyle(document.documentElement);
+  const color = nombre => estilos.getPropertyValue("--" + nombre).trim();
+  options.plugins.tooltip.backgroundColor = color("grafico-tooltip");
+  if (type === "doughnut") {
+    // Los segmentos conservan los colores elegidos para cada categoría.
+    data.datasets[0].borderColor = color("color-superficie");
+    return;
+  }
+  for (const eje of [options.scales.x, options.scales.y]) {
+    eje.ticks.color = color("color-texto-suave");
+  }
+  options.scales.y.grid.color = color("grafico-grilla");
+  const colores = data.datasets.length === 1 ? ["color-menta"] : ["color-primario", "color-rojo"];
+  data.datasets.forEach((serie, indice) => {
+    serie.borderColor = serie.pointBackgroundColor = color(colores[indice]);
+  });
+}
+
+function crearGrafico(canvas, config) {
+  aplicarPaleta(config);
+  return new Chart(canvas, config);
+}
+
+window.addEventListener("flux:tema", () => {
+  if (!globalThis.Chart) return;
+  for (const canvas of document.querySelectorAll("canvas")) {
+    const grafico = Chart.getChart(canvas);
+    if (!grafico) continue;
+    aplicarPaleta(grafico.config);
+    grafico.update("none");
+  }
+});
+
 /** Opciones comunes: sin animaciones excesivas, tooltip formateado. */
 function opcionesBase(formateador) {
   return {
@@ -16,7 +51,6 @@ function opcionesBase(formateador) {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: "#0d1843",
         padding: 10,
         cornerRadius: 10,
         callbacks: {
@@ -29,14 +63,13 @@ function opcionesBase(formateador) {
 
 /** Gráfico de dona: gastos por categoría. */
 export function crearDona(canvas, datos, formateador) {
-  return new Chart(canvas, {
+  return crearGrafico(canvas, {
     type: "doughnut",
     data: {
       labels: datos.map((d) => d.nombre),
       datasets: [{
         data: datos.map((d) => Number(d.total)),
         backgroundColor: datos.map((d) => d.color),
-        borderColor: "#ffffff",
         borderWidth: 2,
         hoverOffset: 6,
         cutout: "72%",
@@ -53,7 +86,7 @@ export function crearDona(canvas, datos, formateador) {
 
 /** Gráfico de línea: ingresos vs gastos (6 meses). */
 export function crearLinea(canvas, evolucion, formateador) {
-  return new Chart(canvas, {
+  return crearGrafico(canvas, {
     type: "line",
     data: {
       labels: evolucion.meses,
@@ -61,24 +94,20 @@ export function crearLinea(canvas, evolucion, formateador) {
         {
           label: "Ingresos",
           data: evolucion.ingresos.map(Number),
-          borderColor: "#0053ce",
           backgroundColor: "rgba(81, 217, 254, 0.12)",
           fill: true,
           tension: 0.4,
           borderWidth: 3,
           pointRadius: 3,
-          pointBackgroundColor: "#0053ce",
         },
         {
           label: "Gastos",
           data: evolucion.gastos.map(Number),
-          borderColor: "#E5484D",
           borderDash: [6, 6],
           fill: false,
           tension: 0.4,
           borderWidth: 2.5,
           pointRadius: 3,
-          pointBackgroundColor: "#E5484D",
         },
       ],
     },
@@ -89,7 +118,6 @@ export function crearLinea(canvas, evolucion, formateador) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#0d1843",
           padding: 10,
           cornerRadius: 10,
           callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formateador(ctx.parsed.y)}` },
@@ -97,10 +125,10 @@ export function crearLinea(canvas, evolucion, formateador) {
       },
       scales: {
         y: {
-          ticks: { callback: (v) => formateador(v), color: "#737686", font: { size: 11 } },
-          grid: { color: "rgba(194, 198, 215, 0.25)" },
+          grid: {},
+          ticks: { callback: (v) => formateador(v), font: { size: 11 } },
         },
-        x: { ticks: { color: "#737686", font: { size: 11 } }, grid: { display: false } },
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
       },
     },
   });
@@ -108,20 +136,18 @@ export function crearLinea(canvas, evolucion, formateador) {
 
 /** Gráfico de línea: ahorro mensual (%). */
 export function crearLineaPorcentaje(canvas, etiquetas, valores) {
-  return new Chart(canvas, {
+  return crearGrafico(canvas, {
     type: "line",
     data: {
       labels: etiquetas,
       datasets: [{
         label: "Ahorro",
         data: valores,
-        borderColor: "#55ddac",
         backgroundColor: "rgba(85, 221, 172, 0.25)",
         fill: true,
         tension: 0.4,
         borderWidth: 3,
         pointRadius: 3,
-        pointBackgroundColor: "#55ddac",
       }],
     },
     options: {
@@ -130,7 +156,6 @@ export function crearLineaPorcentaje(canvas, etiquetas, valores) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#0d1843",
           padding: 10,
           cornerRadius: 10,
           callbacks: { label: (ctx) => ` ${ctx.parsed.y.toFixed(1)}%` },
@@ -138,10 +163,10 @@ export function crearLineaPorcentaje(canvas, etiquetas, valores) {
       },
       scales: {
         y: {
-          ticks: { callback: (v) => `${v}%`, color: "#737686", font: { size: 11 } },
-          grid: { color: "rgba(194, 198, 215, 0.25)" },
+          grid: {},
+          ticks: { callback: (v) => `${v}%`, font: { size: 11 } },
         },
-        x: { ticks: { color: "#737686", font: { size: 11 } }, grid: { display: false } },
+        x: { ticks: { font: { size: 11 } }, grid: { display: false } },
       },
     },
   });

@@ -9,6 +9,9 @@ def preparar_recursos(static: Path, template: Path):
     orden = (css / "orden.txt").read_text(encoding="utf-8").splitlines()
     estilos = b"\n".join((css / ruta).read_bytes() for ruta in orden)
     html = template.read_text(encoding="utf-8")
+    # Solo código estático propio. No añadir una petición bloqueante antes del CSS.
+    tema = (static / "js/core/tema.js").read_text(encoding="utf-8")
+    html = html.replace("{{tema.js}}", tema)
     recursos = {}
     for nombre, contenido, tipo in (
         ("flux.css", estilos, "text/css"),

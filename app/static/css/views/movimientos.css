@@ -16,8 +16,8 @@
   flex-direction: row;
   align-items: center;
   gap: 4px;
-  background: #fff;
-  border: 1px solid rgba(194, 198, 215, 0.6);
+  background: var(--color-superficie);
+  border: 1px solid var(--borde-control);
   border-radius: var(--radio-control);
   padding: 4px 8px;
   box-shadow: var(--sombra-suave);
@@ -46,5 +46,5 @@
   cursor: pointer;
 }
 
-.btn-limpiar { background: rgba(255, 218, 214, 0.4); color: var(--color-rojo-fuerte); }
+.btn-limpiar { background: rgba(var(--tinte-error), 0.4); color: var(--color-rojo-fuerte); }
 .btn-limpiar:hover { background: var(--color-rojo-suave); }

@@ -20,22 +20,22 @@
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .btn-primario {
-  background: var(--color-primario);
+  background: var(--color-boton);
   color: #fff;
   box-shadow: var(--sombra-suave);
 }
-.btn-primario:hover:not(:disabled) { background: var(--color-primario-hover); }
+.btn-primario:hover:not(:disabled) { background: var(--color-boton-hover); }
 
 .btn-secundario {
-  background: #fff;
-  border-color: rgba(194, 198, 215, 0.6);
+  background: var(--color-superficie);
+  border-color: var(--borde-control);
   color: var(--color-primario);
 }
 .btn-secundario:hover:not(:disabled) { background: var(--color-lila); }
 
 .btn-contorno {
-  background: #fff;
-  border-color: rgba(194, 198, 215, 0.6);
+  background: var(--color-superficie);
+  border-color: var(--borde-control);
   color: var(--color-texto);
 }
 .btn-contorno:hover { background: var(--color-lila); }
@@ -44,17 +44,17 @@
 .btn-fantasma:hover { background: var(--color-lila); }
 
 .btn-peligro {
-  background: #fff;
+  background: var(--color-superficie);
   border-color: var(--color-rojo-suave);
   color: var(--color-rojo-fuerte);
 }
-.btn-peligro:hover:not(:disabled) { background: rgba(255, 218, 214, 0.4); }
+.btn-peligro:hover:not(:disabled) { background: rgba(var(--tinte-error), 0.4); }
 
 .btn-sutil {
   background: var(--color-lila);
   color: var(--color-primario);
 }
-.btn-sutil:hover { background: var(--color-primario); color: #fff; }
+.btn-sutil:hover { background: var(--color-boton); color: #fff; }
 
 .btn-bloque { width: 100%; }
 .btn-aportar { padding: 6px 12px; font-size: 12px; }
@@ -70,7 +70,7 @@
 }
 .btn-accion svg { width: 15px; height: 15px; }
 .btn-accion:hover { background: var(--color-lila); color: var(--color-primario); }
-.btn-accion.peligro:hover { background: rgba(255, 218, 214, 0.4); color: var(--color-rojo-fuerte); }
+.btn-accion.peligro:hover { background: rgba(var(--tinte-error), 0.4); color: var(--color-rojo-fuerte); }
 
 /* Botones de menú contextual */
 .btn-item-menu {
@@ -87,7 +87,7 @@
 }
 .btn-item-menu:hover { background: var(--color-lila); }
 .btn-item-menu.peligro { color: var(--color-rojo-fuerte); }
-.btn-item-menu.peligro:hover { background: rgba(255, 218, 214, 0.4); }
+.btn-item-menu.peligro:hover { background: rgba(var(--tinte-error), 0.4); }
 .btn-item-menu svg { width: 14px; height: 14px; }
 
 /* Enlace de acción (cabeceras de tabla) */

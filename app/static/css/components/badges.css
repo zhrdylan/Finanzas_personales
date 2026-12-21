@@ -11,7 +11,7 @@
   white-space: nowrap;
 }
 .etiqueta-ingreso { background: rgba(117, 250, 199, 0.2); color: var(--color-verde-suave); }
-.etiqueta-gasto { background: rgba(255, 218, 214, 0.5); color: var(--color-rojo-fuerte); }
+.etiqueta-gasto { background: rgba(var(--tinte-error), 0.5); color: var(--color-rojo-fuerte); }
 
 /* Estados de anomalías */
 .etiqueta-critico { background: var(--color-rojo-suave); color: var(--color-rojo-fuerte); }

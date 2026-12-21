@@ -54,13 +54,13 @@ function dialProgreso(meta) {
   fondo.setAttribute("cx", "48"); fondo.setAttribute("cy", "48");
   fondo.setAttribute("r", String(radio));
   fondo.setAttribute("fill", "none");
-  fondo.setAttribute("stroke", "#f0efff");
+  fondo.setAttribute("stroke", "var(--color-crema)");
   fondo.setAttribute("stroke-width", "8");
   const arco = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   arco.setAttribute("cx", "48"); arco.setAttribute("cy", "48");
   arco.setAttribute("r", String(radio));
   arco.setAttribute("fill", "none");
-  arco.setAttribute("stroke", cumplida ? "#55ddac" : "#0053ce");
+  arco.setAttribute("stroke", cumplida ? "var(--color-menta)" : "var(--color-primario)");
   arco.setAttribute("stroke-width", "8");
   arco.setAttribute("stroke-linecap", "round");
   arco.setAttribute("stroke-dasharray", String(circunferencia));

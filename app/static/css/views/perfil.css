@@ -34,7 +34,7 @@
   box-shadow: var(--sombra-suave);
   margin-bottom: 6px;
 }
-.perfil-aro .avatar-xl { background: #fff; color: var(--color-primario); }
+.perfil-aro .avatar-xl { background: var(--color-superficie); color: var(--color-primario); }
 
 .perfil-nombre { font-size: 22px; position: relative; }
 .perfil-correo {

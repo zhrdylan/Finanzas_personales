@@ -24,7 +24,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Scrollbars finas (detalle del prototipo) */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f4f9; }
+::-webkit-scrollbar-track { background: var(--color-pista); }
 ::-webkit-scrollbar-thumb { background: var(--color-borde); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-texto-suave); }
 
@@ -33,7 +33,7 @@ h1, h2, h3, h4, h5, h6 {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--color-primario);
+  background: var(--color-boton);
   color: #fff;
   padding: 10px 16px;
   border-radius: 0 0 var(--radio-control) 0;

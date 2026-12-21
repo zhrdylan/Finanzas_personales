@@ -47,7 +47,7 @@
 .distribucion-proyectada {
   width: 100%;
   background: var(--color-nube);
-  border: 1px solid rgba(194, 198, 215, 0.3);
+  border: 1px solid var(--borde-suave);
   border-radius: var(--radio-control);
   padding: 16px;
   display: flex;

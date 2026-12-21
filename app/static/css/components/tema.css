@@ -1,0 +1,43 @@
+/* El select nativo mantiene el teclado y el selector del dispositivo. */
+flux-tema svg > * { display: none; }
+[data-theme-preference="light"] flux-tema .tema-light,
+[data-theme-preference="dark"] flux-tema .tema-dark,
+[data-theme-preference="system"] flux-tema .tema-system { display: inline; }
+
+flux-tema.btn-circular { flex: none; }
+flux-tema.btn-circular select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+flux-tema.btn-circular:focus-within {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 3px;
+}
+.auth-tarjeta { position: relative; }
+.auth-tarjeta flux-tema { position: absolute; top: 16px; right: 16px; }
+flux-tema.campo svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+flux-tema.campo select { padding-left: 40px; min-width: 146px; cursor: pointer; }
+
+[data-theme="dark"] :is(.campo input, .campo select, .selector-mes input, .drawer-cuerpo textarea) {
+  background-color: var(--color-navegacion);
+}
+[data-theme="dark"] :is(.campo input, .campo-monto-hero input, textarea)::placeholder { color: var(--color-texto-suave); }
+[data-theme="dark"] :is(.campo input, .campo select, .selector-mes input, .drawer-cuerpo textarea):focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+[data-theme="dark"] :is(.conmutador, .drawer-tipo) button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background-color: var(--color-lila);
+  box-shadow: inset 0 0 0 1px var(--borde-control);
+}
+[data-theme="dark"] .etiqueta-meta-avance { color: var(--color-cian); }
+[data-theme="dark"] .sidebar .avatar { color: var(--color-fondo); }
+[data-theme="dark"] .toast { background: var(--color-nube); }
+[data-theme="dark"] .celda-monto.gasto { color: var(--color-rojo); }
+[data-theme="dark"] .tarjeta-categoria { border-color: var(--color-borde); }
+[data-theme="dark"] dialog { color: var(--color-texto); }
+[data-theme="dark"] dialog::backdrop { background: rgba(2, 6, 23, 0.72); }

@@ -18,4 +18,5 @@ views/categorias.css
 views/metas.css
 views/analisis.css
 views/perfil.css
+components/tema.css
 responsive.css
