@@ -39,3 +39,9 @@
 /* FASE 3: mensaje del toast como párrafo semántico */
 .toast-mensaje { margin: 0; }
 i.spinner { font-style: normal; }
+
+.toast-icono { flex: 0 0 16px; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

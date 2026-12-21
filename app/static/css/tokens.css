@@ -50,6 +50,16 @@
   /* ---------- Gradiente de marca (Flow Thread) ---------- */
   --gradiente-flujo: linear-gradient(90deg, #0053ce 0%, #51d9fe 50%, #55ddac 100%);
 
+  /* ---------- Espaciado y controles ---------- */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-6: 24px;
+  --espacio-8: 32px;
+  --alto-control: 44px;
+  --radio-panel: 24px;
+
   /* ---------- Layout ---------- */
   --ancho-sidebar: 260px;
   --alto-topbar: 72px;

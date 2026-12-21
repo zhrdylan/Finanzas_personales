@@ -64,10 +64,18 @@ def run(browser):
     page.wait_for_selector("#login-usuario")
     check(page, "dark", "dark")
     expect(page.locator(".auth-tarjeta")).to_have_css("background-color", "rgb(21, 31, 50)")
-    page.click("#tab-registro")
+    page.locator(".enlace-saltar").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#contenido-auth")).to_be_focused()
+    assert page.url.endswith("#/login")
+    page.locator("#tab-login").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#tab-registro")).to_be_focused()
     expect(page.locator("#form-registro")).to_be_visible()
     check(page, "dark", "dark")
-    page.click("#tab-login")
+    page.keyboard.press("Home")
+    expect(page.locator("#tab-login")).to_be_focused()
+    expect(page.locator("#form-login")).to_be_visible()
     other = ctx.new_page()
     other.goto(BASE)
     other.wait_for_selector("#login-usuario")
@@ -111,9 +119,19 @@ def run(browser):
       return cabe;
     }"""), "Balance recortado"
     page.set_viewport_size({"width": 390, "height": 844})
-    page.click("#btn-nuevo-movimiento")
-    expect(page.locator(".drawer")).to_have_css("background-color", "rgb(21, 31, 50)")
-    page.keyboard.press("Escape")
+    for width in (390, 1366):
+        page.set_viewport_size({"width": width, "height": 640})
+        trigger = page.locator("#btn-nuevo-movimiento")
+        trigger.focus()
+        before = page.locator("#contenido-main").bounding_box()
+        trigger.click()
+        expect(page.locator(".drawer")).to_have_css("background-color", "rgb(21, 31, 50)")
+        after = page.locator("#contenido-main").bounding_box()
+        assert before and after
+        assert abs(before["x"] - after["x"]) <= 1
+        assert abs(before["width"] - after["width"]) <= 1
+        page.keyboard.press("Escape")
+        expect(trigger).to_be_focused()
     page.click("#btn-avatar")
     page.wait_for_selector(".preferencia-fila " + THEME)
     elegir(page, ".preferencia-fila " + THEME, "system")

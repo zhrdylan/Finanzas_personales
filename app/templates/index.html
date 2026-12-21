@@ -29,7 +29,7 @@
   <div id="app">
     <!-- Estado inicial: se muestra mientras arranca el router -->
     <div class="pantalla-carga" role="status">
-      <span class="solo-lectores">Cargando Flux…</span>
+      <p class="solo-lectores">Cargando Flux…</p>
       <div class="inicio-skeleton" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i><i></i>
       </div>
@@ -38,106 +38,109 @@
 
   <!-- ========================= VISTA: INICIAR SESIÓN / REGISTRO ========================= -->
   <template id="tpl-tema">
-    <button class="tema-disparador" type="button" aria-label="Tema de la aplicación" aria-haspopup="menu" aria-expanded="false">
+    <button class="tema-disparador" type="button" aria-label="Tema de la aplicación" aria-haspopup="menu" aria-expanded="false" data-tema-actual="Sistema">
       <svg class="tema-icono-actual" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="tema-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><g class="tema-dark"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></g><g class="tema-system"><rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/><path d="M12 17v4m-4 0h8"/></g></svg>
-      <span class="tema-actual">Sistema</span>
       <svg class="tema-flecha" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
     </button>
     <div class="tema-menu" role="menu" aria-label="Tema de la aplicación" hidden>
       <p class="tema-menu-titulo" aria-hidden="true">Apariencia</p>
       <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-modo="light">
-        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Claro</span><svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Claro<svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
       </button>
       <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-modo="dark">
-        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></svg><span>Oscuro</span><svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></svg>Oscuro<svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
       </button>
       <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-modo="system">
-        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/><path d="M12 17v4m-4 0h8"/></svg><span>Sistema</span><svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/><path d="M12 17v4m-4 0h8"/></svg>Sistema<svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
       </button>
     </div>
   </template>
 
   <template id="tpl-auth">
-    <main class="auth-fondo">
+    <main id="contenido-auth" class="auth-fondo" tabindex="-1">
       <section class="tarjeta auth-tarjeta" aria-labelledby="auth-titulo">
         <flux-tema class="tema-compacto"></flux-tema>
-        <img class="auth-logo" src="{{logo-ui.webp}}" alt="Flux" width="56" height="56">
+        <img class="auth-logo" src="{{logo-ui.webp}}" alt="" width="56" height="56">
         <h1 id="auth-titulo">Flux</h1>
         <p class="auth-eslogan">Tu dinero, en movimiento</p>
 
         <!-- Conmutador de pestañas (login / registro), estilo del prototipo -->
         <div class="conmutador" role="tablist" aria-label="Iniciar sesión o crear cuenta">
-          <button type="button" role="tab" id="tab-login" aria-selected="true">Iniciar sesión</button>
-          <button type="button" role="tab" id="tab-registro" aria-selected="false">Crear cuenta</button>
+          <button type="button" role="tab" id="tab-login" aria-controls="panel-login" aria-selected="true">Iniciar sesión</button>
+          <button type="button" role="tab" id="tab-registro" aria-controls="panel-registro" tabindex="-1" aria-selected="false">Crear cuenta</button>
         </div>
 
-        <form id="form-login" novalidate>
-          <div class="campo">
-            <label for="login-usuario">Usuario o correo</label>
-            <input id="login-usuario" name="usuario" type="text" autocomplete="username"
-                   required minlength="3" maxlength="255" placeholder="usuario o correo@ejemplo.com">
-            <p class="campo-error" id="err-login-usuario" role="alert" hidden></p>
-          </div>
-          <div class="campo">
-            <label for="login-password">Contraseña</label>
-            <input id="login-password" name="password" type="password"
-                   autocomplete="current-password" required placeholder="Tu contraseña">
-            <p class="campo-error" id="err-login-password" role="alert" hidden></p>
-          </div>
-          <div class="recordar-sesion">
-            <label><input id="recordarme" type="checkbox" aria-describedby="recordarme-ayuda"> Recordarme en este dispositivo</label>
-            <small id="recordarme-ayuda">Hasta 7 días. La sesión se cierra tras 15 minutos de inactividad.</small>
-          </div>
-          <p class="alerta alerta-error" id="login-alerta" role="alert" hidden></p>
-          <button type="submit" class="btn btn-primario btn-bloque">Ingresar a Flux</button>
-        </form>
+        <div class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <form id="form-login" novalidate>
+            <div class="campo">
+              <label for="login-usuario">Usuario o correo</label>
+              <input id="login-usuario" name="usuario" type="text" autocomplete="username"
+                     required minlength="3" maxlength="255" placeholder="usuario o correo@ejemplo.com">
+              <p class="campo-error" id="err-login-usuario" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="login-password">Contraseña</label>
+              <input id="login-password" name="password" type="password"
+                     autocomplete="current-password" required placeholder="Tu contraseña">
+              <p class="campo-error" id="err-login-password" role="alert" hidden></p>
+            </div>
+            <div class="recordar-sesion">
+              <label><input id="recordarme" type="checkbox" aria-describedby="recordarme-ayuda"> Recordarme en este dispositivo</label>
+              <small id="recordarme-ayuda">Hasta 7 días. La sesión se cierra tras 15 minutos de inactividad.</small>
+            </div>
+            <p class="alerta alerta-error" id="login-alerta" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primario btn-bloque">Ingresar a Flux</button>
+          </form>
 
-        <div class="google-bloque" id="google-bloque-login" hidden>
-          <p class="google-separador" aria-hidden="true">o continúa con</p>
-          <div id="google-btn-login"></div>
-          <p class="alerta alerta-error" id="google-alerta-login" role="alert" hidden></p>
+          <div class="google-bloque" id="google-bloque-login" hidden>
+            <p class="google-separador" aria-hidden="true">o continúa con</p>
+            <div id="google-btn-login" class="google-montaje"></div>
+            <p class="alerta alerta-error" id="google-alerta-login" role="alert" hidden></p>
+          </div>
         </div>
 
-        <form id="form-registro" novalidate hidden>
-          <div class="campo">
-            <label for="reg-nombre">Nombre completo</label>
-            <input id="reg-nombre" type="text" autocomplete="name" required
-                   minlength="2" maxlength="100" placeholder="Tu nombre">
-            <p class="campo-error" id="err-reg-nombre" role="alert" hidden></p>
-          </div>
-          <div class="campo">
-            <label for="reg-usuario">Usuario</label>
-            <input id="reg-usuario" type="text" autocomplete="username" required
-                   minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+"
-                   placeholder="letras, números y guion bajo">
-            <p class="campo-error" id="err-reg-usuario" role="alert" hidden></p>
-          </div>
-          <div class="campo">
-            <label for="reg-email">Correo electrónico</label>
-            <input id="reg-email" type="email" autocomplete="email" required
-                   maxlength="255" placeholder="correo@ejemplo.com">
-            <p class="campo-error" id="err-reg-email" role="alert" hidden></p>
-          </div>
-          <div class="campo">
-            <label for="reg-password">Contraseña</label>
-            <input id="reg-password" type="password" autocomplete="new-password" required
-                   minlength="8" maxlength="72" placeholder="mínimo 8 caracteres, 1 letra y 1 número">
-            <p class="campo-error" id="err-reg-password" role="alert" hidden></p>
-          </div>
-          <div class="campo">
-            <label for="reg-password2">Confirmar contraseña</label>
-            <input id="reg-password2" type="password" autocomplete="new-password" required
-                   minlength="8" maxlength="72">
-            <p class="campo-error" id="err-reg-password2" role="alert" hidden></p>
-          </div>
-          <p class="alerta alerta-error" id="registro-alerta" role="alert" hidden></p>
-          <button type="submit" class="btn btn-primario btn-bloque">Crear cuenta</button>
-        </form>
+        <div class="auth-panel" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
+          <form id="form-registro" novalidate>
+            <div class="campo">
+              <label for="reg-nombre">Nombre completo</label>
+              <input id="reg-nombre" type="text" autocomplete="name" required
+                     minlength="2" maxlength="100" placeholder="Tu nombre">
+              <p class="campo-error" id="err-reg-nombre" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="reg-usuario">Usuario</label>
+              <input id="reg-usuario" type="text" autocomplete="username" required
+                     minlength="3" maxlength="50" pattern="[a-zA-Z0-9_]+"
+                     placeholder="letras, números y guion bajo">
+              <p class="campo-error" id="err-reg-usuario" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="reg-email">Correo electrónico</label>
+              <input id="reg-email" type="email" autocomplete="email" required
+                     maxlength="255" placeholder="correo@ejemplo.com">
+              <p class="campo-error" id="err-reg-email" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="reg-password">Contraseña</label>
+              <input id="reg-password" type="password" autocomplete="new-password" required
+                     minlength="8" maxlength="72" placeholder="mínimo 8 caracteres, 1 letra y 1 número">
+              <p class="campo-error" id="err-reg-password" role="alert" hidden></p>
+            </div>
+            <div class="campo">
+              <label for="reg-password2">Confirmar contraseña</label>
+              <input id="reg-password2" type="password" autocomplete="new-password" required
+                     minlength="8" maxlength="72">
+              <p class="campo-error" id="err-reg-password2" role="alert" hidden></p>
+            </div>
+            <p class="alerta alerta-error" id="registro-alerta" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primario btn-bloque">Crear cuenta</button>
+          </form>
 
-        <div class="google-bloque" id="google-bloque-registro" hidden>
-          <p class="google-separador" aria-hidden="true">o continúa con</p>
-          <div id="google-btn-registro"></div>
-          <p class="alerta alerta-error" id="google-alerta-registro" role="alert" hidden></p>
+          <div class="google-bloque" id="google-bloque-registro" hidden>
+            <p class="google-separador" aria-hidden="true">o continúa con</p>
+            <div id="google-btn-registro" class="google-montaje"></div>
+            <p class="alerta alerta-error" id="google-alerta-registro" role="alert" hidden></p>
+          </div>
         </div>
       </section>
     </main>
@@ -149,13 +152,13 @@
       <div class="nav-overlay" id="nav-overlay" hidden></div>
 
       <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
-        <div class="sidebar-marca">
+        <header class="sidebar-marca">
           <img class="marca-logo" src="{{logo-ui.webp}}" alt="Flux" width="40" height="40">
           <div>
             <p class="marca-nombre">Flux</p>
             <p class="marca-eslogan">Tu dinero, en movimiento</p>
           </div>
-        </div>
+        </header>
 
         <nav aria-label="Secciones">
           <ul class="sidebar-nav">
@@ -167,7 +170,7 @@
           </ul>
         </nav>
 
-        <div class="sidebar-pie">
+        <footer class="sidebar-pie">
           <a class="chip-usuario" id="chip-usuario" href="#/perfil" title="Ver perfil">
             <i class="avatar" id="avatar-iniciales" aria-hidden="true">?</i>
             <div class="chip-datos">
@@ -179,7 +182,7 @@
             <i class="nav-icono" data-icono="salir" aria-hidden="true"></i>
             Cerrar sesión
           </button>
-        </div>
+        </footer>
       </aside>
 
       <div class="contenido">
@@ -216,8 +219,7 @@
               <small class="solo-movil">Nuevo</small>
             </button>
 
-            <button type="button" class="btn-avatar" id="btn-avatar" title="Ver perfil">
-              <span class="solo-lectores">Ver perfil</span>
+            <button type="button" class="btn-avatar" id="btn-avatar" aria-label="Ver perfil">
               <i class="avatar avatar-grande" id="avatar-topbar">?</i>
             </button>
           </div>
@@ -309,13 +311,13 @@
           <ul class="lista-leyenda" id="dona-leyenda"></ul>
         </section>
         <section class="tarjeta tarjeta-grafico" aria-labelledby="linea-titulo">
-          <div class="grafico-cabecera">
+          <header class="grafico-cabecera">
             <h3 id="linea-titulo">Ingresos vs. Gastos</h3>
             <ul class="leyenda-linea">
               <li class="leyenda-item"><i class="linea-muestra linea-ingreso" aria-hidden="true"></i>Ingresos</li>
               <li class="leyenda-item"><i class="linea-muestra linea-gasto" aria-hidden="true"></i>Gastos</li>
             </ul>
-          </div>
+          </header>
           <figure class="grafico-envoltura">
             <figcaption class="solo-lectores">Evolución de ingresos y gastos de los últimos seis meses</figcaption>
             <canvas id="grafico-linea" role="img"
@@ -326,10 +328,10 @@
 
       <!-- Movimientos recientes -->
       <section class="tarjeta tarjeta-tabla" aria-labelledby="recientes-titulo">
-        <div class="tabla-cabecera">
+        <header class="tabla-cabecera">
           <h3 id="recientes-titulo">Movimientos recientes</h3>
           <a class="enlace-accion" href="#/movimientos">Ver todos los movimientos <i data-icono="flechaDerecha" aria-hidden="true"></i></a>
-        </div>
+        </header>
         <div class="tabla-scroll" id="recientes-contenido" aria-live="polite" aria-busy="true"><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div></div>
       </section>
     </section>
@@ -339,10 +341,10 @@
   <template id="tpl-movimientos">
     <section class="pagina" aria-labelledby="mov-titulo">
       <header class="pagina-cabecera">
-        <div>
+        <hgroup>
           <h2 id="mov-titulo">Movimientos</h2>
           <p class="pagina-subtitulo">Registra y consulta tus ingresos y gastos</p>
-        </div>
+        </hgroup>
       </header>
 
       <!-- Barra de filtros -->
@@ -440,10 +442,10 @@
   <template id="tpl-analisis">
     <section class="pagina" aria-labelledby="ana-titulo">
       <header class="pagina-cabecera">
-        <div>
+        <hgroup>
           <h2 id="ana-titulo">Análisis</h2>
           <p class="pagina-subtitulo">Predicción, ahorro y detección de anomalías</p>
-        </div>
+        </hgroup>
       </header>
 
       <!-- Hero: predicción de gastos -->
@@ -487,10 +489,10 @@
   <template id="tpl-metas">
     <section class="pagina" aria-labelledby="metas-titulo">
       <header class="pagina-cabecera">
-        <div>
+        <hgroup>
           <h2 id="metas-titulo">Metas de ahorro</h2>
           <p class="pagina-subtitulo">Define objetivos y registra tu progreso</p>
-        </div>
+        </hgroup>
       </header>
 
       <!-- Total acumulado + CTA -->
@@ -519,10 +521,10 @@
   <template id="tpl-perfil">
     <section class="pagina pagina-estrecha" aria-labelledby="perf-titulo">
       <header class="pagina-cabecera">
-        <div>
+        <hgroup>
           <h2 id="perf-titulo">Perfil</h2>
           <p class="pagina-subtitulo">Datos de tu cuenta, preferencias y seguridad</p>
-        </div>
+        </hgroup>
       </header>
 
       <!-- Tarjeta de perfil (estilo del prototipo) -->
@@ -642,16 +644,16 @@
   <!-- Chart.js se sirve localmente (sin CDN): funciona sin internet -->
   <dialog id="aviso-sesion" class="modal-dialog" aria-labelledby="titulo-sesion" aria-describedby="motivo-sesion">
     <div class="modal">
-      <div class="modal-cabecera"><h2 id="titulo-sesion">Tu sesión está por expirar</h2></div>
+      <header class="modal-cabecera"><h2 id="titulo-sesion">Tu sesión está por expirar</h2></header>
       <div class="modal-cuerpo">
         <p id="motivo-sesion"></p>
         <strong id="cuenta-sesion" role="timer"></strong>
         <p id="error-sesion" role="alert"></p>
       </div>
-      <div class="modal-pie">
+      <footer class="modal-pie">
         <button type="button" id="salir-sesion" class="btn btn-fantasma">Cerrar sesión</button>
         <button type="button" id="continuar-sesion" class="btn btn-primario" autofocus>Continuar sesión</button>
-      </div>
+      </footer>
     </div>
   </dialog>
   <script type="module" src="/static/js/app.js"></script>

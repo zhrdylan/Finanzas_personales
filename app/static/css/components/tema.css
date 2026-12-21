@@ -16,7 +16,8 @@ flux-tema { position: relative; display: inline-flex; flex: none; }
 }
 .tema-flecha { width: 13px; height: 13px; }
 .tema-disparador[aria-expanded="true"] .tema-flecha { transform: rotate(180deg); }
-.tema-compacto .tema-actual { display: none; }
+.tema-perfil .tema-disparador::after { content: attr(data-tema-actual); }
+.tema-perfil .tema-flecha { order: 1; }
 .tema-perfil .tema-disparador { min-width: 130px; font-size: 13px; font-weight: 600; }
 .tema-menu {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 70;

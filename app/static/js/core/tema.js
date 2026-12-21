@@ -23,8 +23,8 @@
       const activa = opcion.dataset.modo === preferencia;
       opcion.setAttribute("aria-checked", String(activa));
       if (activa) {
-        const nombre = opcion.querySelector("span").textContent;
-        boton.querySelector(".tema-actual").textContent = nombre;
+        const nombre = opcion.textContent.trim();
+        boton.dataset.temaActual = nombre;
         boton.title = "Tema: " + nombre;
         boton.setAttribute("aria-label", "Tema de la aplicación: " + nombre);
       }

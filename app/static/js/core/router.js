@@ -199,6 +199,7 @@ async function renderizar() {
   if (vista.publica) {
     const app = document.getElementById("app");
     app.replaceChildren(plantilla(vista.plantilla));
+    document.querySelector(".enlace-saltar").hash = "contenido-auth";
     pintarIconos(app);
     await montarAuth(app.firstElementChild, ruta === "/registro", signal);
     return;
@@ -207,6 +208,7 @@ async function renderizar() {
   // Vista protegida: montar shell si no existe aún
   if (!document.getElementById("contenido-main")) montarShell();
 
+  document.querySelector(".enlace-saltar").hash = "contenido-main";
   actualizarNavegacionActiva(ruta);
   document.getElementById("titulo-seccion").textContent = vista.titulo;
   document.getElementById("selector-mes").hidden = !vista.mes;
@@ -268,6 +270,10 @@ export async function iniciarRouter() {
   if (!location.hash) {
     history.replaceState(null, "", estaAutenticado() ? "#/panel" : "#/login");
   }
+  document.querySelector(".enlace-saltar").addEventListener("click", (evento) => {
+    evento.preventDefault();
+    document.querySelector("#app main")?.focus();
+  });
   window.addEventListener("hashchange", renderizar);
   // El cambio de moneda re-renderiza la vista para reflejar el formato
   window.addEventListener("flux:usuario-actualizado", () => {
