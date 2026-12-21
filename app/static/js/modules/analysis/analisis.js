@@ -79,7 +79,7 @@ export async function montarAnalisis(main, signal) {
       hero.replaceChildren(
         el("div", { class: "hero-cuerpo" },
           el("h3", { class: "hero-titulo" }, svgIcono("cerebro"), "Predicción de gastos"),
-          el("div", { style: { display: "flex", alignItems: "baseline", gap: "12px", flexWrap: "wrap" } },
+          el("p", { class: "prediccion-resumen" },
             el("output", { class: "prediccion-valor texto-flujo" },
               dinero(prediccion.valor_predicho)),
             el("em", { class: "chip chip-lila" }, "Regresión lineal")),

@@ -30,6 +30,9 @@ function aplicarPaleta({ type, data, options }) {
 
 function crearGrafico(canvas, config) {
   aplicarPaleta(config);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    config.options.animation = false;
+  }
   return new Chart(canvas, config);
 }
 

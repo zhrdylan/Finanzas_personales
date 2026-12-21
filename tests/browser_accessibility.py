@@ -9,7 +9,7 @@ VIEWS = {
     "movimientos": "#tabla-contenido tbody tr",
     "categorias": "#categorias-contenido .tarjeta-categoria",
     "metas": "#metas-contenido .estado-titulo",
-    "analisis": "#grafico-ahorro",
+    "analisis": "#hero-prediccion .prediccion-valor",
     "perfil": "#form-perfil",
 }
 
@@ -63,11 +63,14 @@ def run(browser):
     page.click("#form-login button[type=submit]")
     page.wait_for_function("window.Chart && Chart.getChart('grafico-linea')")
     page.wait_for_selector("#banner-anomalias")
+    assert page.evaluate("Chart.getChart('grafico-linea').options.animation === false")
     scan("panel")
     scan("nuevo-movimiento", drawer=True)
     for route, selector in VIEWS.items():
         page.evaluate("route => location.hash = '/' + route", route)
         page.wait_for_selector(selector)
+        if route == "analisis":
+            page.wait_for_function("Boolean(Chart.getChart('grafico-ahorro'))")
         scan(route)
     page.close()
     assert not issues, str(issues)[:1000]
