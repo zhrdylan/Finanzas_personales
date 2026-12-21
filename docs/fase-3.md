@@ -6,12 +6,16 @@ La opción **Sistema** sigue la preferencia del dispositivo en tiempo real. **Cl
 
 | Fase | Alcance | Estado al cerrar la fase 3 |
 |---|---|---|
-| 0 | Auditoría y mediciones iniciales | [Línea base](https://github.com/zhrdylan/Finanzas_personales/tree/chore/performance-baseline) |
+| 0 | Auditoría y mediciones iniciales | [Línea base](fase-0-rendimiento.md) |
 | 1 | Seguridad, sesiones y Storage | [Implementada](sesiones.md). Configuración de producción pendiente |
 | 2 | Optimización del panel, frontend y backend | [Frontend](fase-2-1.md) y [backend](fase-2-2.md) implementados |
 | 3 | Modo oscuro | Implementado sobre [la fase 2.2](https://github.com/zhrdylan/Finanzas_personales/commit/6b179b0520d81a8cb6d8d08ad05031958a83e409) |
 | 4 | Pruebas y validación integral | Pendiente |
 | 5 | Estrategia de GitHub | Pendiente |
+
+## Ajuste visual posterior al despliegue
+
+El selector muestra un menú con iconos, nombre de cada modo y una marca de selección. Se abre con clic, Enter o flechas, permite navegar con flechas, Inicio y Fin, y se cierra con Escape o al salir del control. La misma preferencia se conserva en Storage y se sincroniza entre pestañas. El botón para mostrar u ocultar contraseñas tiene un icono actualizado, mayor área de interacción y estilos para ambos temas.
 
 ## Almacenamiento y carga
 
@@ -32,6 +36,6 @@ python tests/browser_sessions.py
 python -m unittest discover -s tests
 ```
 
-La prueba de apariencia comprueba el tema inicial al finalizar el análisis del HTML, antes de montar la primera vista. Cubre cambios del sistema, recarga, sincronización entre pestañas, almacenamiento bloqueado o inválido, el formulario de movimiento, perfil y gráficos. Comprueba que no se superpongan el mes y el selector en cinco anchos entre 320 y 1.350 px y que un saldo largo quepa a 1.200 px.
+La prueba de apariencia comprueba el tema inicial al finalizar el análisis del HTML, antes de montar la primera vista. Cubre cambios del sistema, recarga, sincronización entre pestañas, almacenamiento bloqueado o inválido, el formulario de movimiento, perfil y gráficos. Comprueba que no se superpongan el mes y el selector en cinco anchos entre 320 y 1.350 px y que un saldo largo quepa a 1.200 px. La prueba revisa también los límites del menú, navegación mediante teclado y el botón de contraseña.
 
 Las pruebas locales de esta fase usan Chromium y datos sintéticos. La validación integral en otros navegadores y en el entorno de despliegue sigue pendiente.

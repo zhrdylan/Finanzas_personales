@@ -121,24 +121,21 @@
 
 /* Campo contraseña con botón ojito */
 .campo-password { position: relative; display: flex; flex-direction: column; }
-.campo-password input { padding-right: 44px; }
+.campo-password input { padding-right: 54px; min-height: 48px; }
 .btn-ojo {
   position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
+  right: 4px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 1px solid transparent; border-radius: 10px;
   color: var(--color-texto-suave);
-  transition: all var(--transicion);
-  z-index: 1;
+  transition: color var(--transicion), background var(--transicion);
 }
-.btn-ojo:hover { color: var(--color-primario); background: rgba(0,83,206,0.08); }
-.btn-ojo:focus-visible { outline: 2px solid var(--color-primario); outline-offset: 2px; }
-.btn-ojo svg { width: 18px; height: 18px; }
+.btn-ojo:hover, .btn-ojo[aria-pressed="true"] {
+  color: var(--color-primario); background: var(--color-lila);
+}
+.btn-ojo:focus-visible { outline: 2px solid var(--color-primario); outline-offset: 1px; }
+.btn-ojo svg { width: 20px; height: 20px; stroke-width: 1.9; }
 
 /* Paleta de colores (modal de categorías) */
 .paleta-colores { display: flex; flex-wrap: wrap; gap: 12px; }
