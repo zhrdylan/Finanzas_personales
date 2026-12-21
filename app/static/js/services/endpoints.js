@@ -37,7 +37,7 @@ export const api = {
 
   /* Movimientos */
   movimientos: {
-    listar: (params) => peticion("/movimientos", { params }),
+    listar: (params, signal) => peticion("/movimientos", { params, signal }),
     crear: (datos) => peticion("/movimientos", { metodo: "POST", cuerpo: datos }),
     actualizar: (id, datos) => peticion(`/movimientos/${id}`, { metodo: "PATCH", cuerpo: datos }),
     eliminar: (id) => peticion(`/movimientos/${id}`, { metodo: "DELETE" }),
@@ -54,12 +54,12 @@ export const api = {
 
   /* Panel y análisis (moneda opcional: por defecto la preferencia) */
   panel: {
-    completo: (mes, moneda) => peticion("/panel/completo", { params: { mes, moneda } }),
+    completo: (mes, moneda, signal) => peticion("/panel/completo", { signal, params: { mes, moneda } }),
     resumen: (mes, moneda) => peticion("/panel/resumen", { params: { mes, moneda } }),
     gastosPorCategoria: (mes, moneda) => peticion("/panel/gastos-por-categoria", { params: { mes, moneda } }),
-    evolucion: (moneda) => peticion("/panel/evolucion-mensual", { params: { moneda } }),
-    prediccion: (moneda) => peticion("/panel/prediccion", { params: { moneda } }),
-    anomalias: () => peticion("/panel/anomalias"),
+    evolucion: (moneda, signal) => peticion("/panel/evolucion-mensual", { signal, params: { moneda } }),
+    prediccion: (moneda, signal) => peticion("/panel/prediccion", { signal, params: { moneda } }),
+    anomalias: (signal) => peticion("/panel/anomalias", { signal }),
   },
 
   /* Tasas de cambio (transparencia: las resuelve el backend) */

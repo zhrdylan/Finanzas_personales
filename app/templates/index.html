@@ -5,30 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Flux — Aplicación de finanzas personales: movimientos, categorías, metas de ahorro, análisis predictivo y moneda configurable.">
   <title>Flux — Tu dinero, en movimiento</title>
-  <link rel="icon" href="/static/img/favicon.ico">
-
-  <!-- CSS modular  -->
-  <link rel="stylesheet" href="/static/css/tokens.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/reset.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/base.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/utilities.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/layout.css?v=2.5">
-  <link rel="stylesheet" href="/static/css/components/buttons.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/components/forms.css?v=2.3">
-  <link rel="stylesheet" href="/static/css/components/cards.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/components/tables.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/components/badges.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/components/modals.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/components/drawer.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/components/toast.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/auth.css?v=2.2">
-  <link rel="stylesheet" href="/static/css/views/panel.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/movimientos.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/views/categorias.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/metas.css?v=2.6">
-  <link rel="stylesheet" href="/static/css/views/analisis.css?v=2.0">
-  <link rel="stylesheet" href="/static/css/views/perfil.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/responsive.css?v=2.2">
+  <link rel="icon" href="{{icon-ui.png}}">
+  <link rel="stylesheet" href="{{flux.css}}">
+  <link rel="preload" as="image" href="{{logo-ui.webp}}">
+  <link rel="modulepreload" href="/static/js/app.js">
+  <link rel="modulepreload" href="/static/js/core/router.js">
+  <link rel="modulepreload" href="/static/js/core/sesion.js">
+  <link rel="modulepreload" href="/static/js/core/config.js">
+  <link rel="modulepreload" href="/static/js/core/api.js">
+  <link rel="modulepreload" href="/static/js/core/inactividad.js">
+  <link rel="modulepreload" href="/static/js/services/endpoints.js">
+  <link rel="modulepreload" href="/static/js/utils/dom.js">
+  <link rel="modulepreload" href="/static/js/utils/formato.js">
+  <link rel="modulepreload" href="/static/js/utils/ui.js">
+  <link rel="modulepreload" href="/static/js/modules/auth/auth.js">
+  <link rel="modulepreload" href="/static/js/utils/formularios.js">
+  <link rel="modulepreload" href="/static/js/utils/clave.js">
 </head>
 <body>
   <a class="enlace-saltar" href="#contenido-main">Saltar al contenido principal</a>
@@ -45,7 +37,7 @@
   <template id="tpl-auth">
     <main class="auth-fondo">
       <section class="tarjeta auth-tarjeta" aria-labelledby="auth-titulo">
-        <img class="auth-logo" src="/static/img/logo-icon.png" alt="Flux" width="56" height="56">
+        <img class="auth-logo" src="{{logo-ui.webp}}" alt="Flux" width="56" height="56">
         <h1 id="auth-titulo">Flux</h1>
         <p class="auth-eslogan">Tu dinero, en movimiento</p>
 
@@ -134,7 +126,7 @@
 
       <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
         <div class="sidebar-marca">
-          <img class="marca-logo" src="/static/img/logo-icon.png" alt="Flux" width="40" height="40">
+          <img class="marca-logo" src="{{logo-ui.webp}}" alt="Flux" width="40" height="40">
           <div>
             <p class="marca-nombre">Flux</p>
             <p class="marca-eslogan">Tu dinero, en movimiento</p>
@@ -218,7 +210,8 @@
     <section class="pagina" aria-labelledby="panel-titulo">
       <h2 id="panel-titulo" class="solo-lectores">Resumen financiero</h2>
       <!-- KPIs (bento grid del prototipo) -->
-      <ul class="kpi-rejilla" id="kpis">
+      <div id="error-panel" role="status"></div>
+      <ul class="kpi-rejilla" id="kpis" aria-busy="true">
         <li>
           <article class="tarjeta kpi" aria-labelledby="kpi-ing-titulo">
             <header class="kpi-cabecera">
@@ -626,7 +619,6 @@
       </div>
     </div>
   </dialog>
-  <script src="/static/vendor/chart.umd.js"></script>
-  <script type="module" src="/static/js/app.js?v=2.5"></script>
+  <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

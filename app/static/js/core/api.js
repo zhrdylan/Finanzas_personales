@@ -34,7 +34,7 @@ function mensajeDeError(data, status) {
  * @param {object} opciones { metodo, cuerpo, autenticado, reintento, params }
  */
 async function peticion(ruta, {
-  metodo = "GET", cuerpo, autenticado = true, reintento = true, params,
+  metodo = "GET", cuerpo, autenticado = true, reintento = true, params, signal,
 } = {}) {
   let url = `${API_BASE}${ruta}`;
   if (params) {
@@ -66,13 +66,13 @@ async function peticion(ruta, {
     if (autenticado && (!id || id !== obtenerSesion()?.id)) {
       throw new ErrorApi(401, "La sesión cambió.");
     }
-    return fetch(url, { method: metodo, headers: cabeceras, body: cuerpoFinal });
+    return fetch(url, { method: metodo, headers: cabeceras, body: cuerpoFinal, signal });
   };
   const borraCookie = ruta === "/auth/logout-todos" || ruta === "/usuarios/me/password";
   const respuesta = await (borraCookie ? exclusivo(enviar) : enviar());
 
   if (autenticado && await autenticarRespuesta(respuesta, acceso, id, reintento)) {
-    return peticion(ruta, { metodo, cuerpo, autenticado, reintento: false, params });
+    return peticion(ruta, { metodo, cuerpo, autenticado, reintento: false, params, signal });
   }
 
   if (!respuesta.ok) {

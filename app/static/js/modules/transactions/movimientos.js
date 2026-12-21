@@ -27,7 +27,7 @@ function accionesFila(movimiento, alTerminar) {
   return el("div", { class: "acciones" }, btnEditar, btnEliminar);
 }
 
-export async function montarMovimientos(main) {
+export async function montarMovimientos(main, vista) {
   const estado = {
     q: "", desde: "", hasta: "", categoria: "", metodo: "", moneda: "", tipo: "",
     orden: "fecha", direccion: "desc", pagina: 1,
@@ -92,7 +92,13 @@ export async function montarMovimientos(main) {
     );
   }
 
+  let consulta;
+  vista.addEventListener("abort", () => consulta?.abort(), { once: true });
   async function cargar() {
+    if (vista.aborted) return;
+    consulta?.abort();
+    consulta = new AbortController();
+    const signal = consulta.signal;
     estadoCargando(contTabla);
     try {
       const params = {
@@ -103,7 +109,8 @@ export async function montarMovimientos(main) {
         fecha_hasta: estado.hasta, q: estado.q,
         orden: estado.orden, direccion: estado.direccion,
       };
-      const pagina = await api.movimientos.listar(params);
+      const pagina = await api.movimientos.listar(params, signal);
+      if (signal.aborted) return;
 
       // El orden lo aplica el backend (ORDER BY global, correcto con
       // paginación); aquí solo se copian los items de la página.
@@ -190,6 +197,7 @@ export async function montarMovimientos(main) {
         el("ul", { class: "paginacion-lista" },
           ...botones.map((b) => el("li", {}, b))));
     } catch (error) {
+      if (signal.aborted) return;
       estadoError(contTabla, `No se pudieron cargar los movimientos: ${error.message}`,
         el("button", { class: "btn btn-secundario", type: "button", onclick: () => cargar() }, "Reintentar"));
     }

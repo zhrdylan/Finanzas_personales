@@ -16,25 +16,20 @@ import { el, pintarIconos, plantilla } from "../utils/dom.js";
 import { iniciales } from "../utils/formato.js";
 import { toast } from "../utils/ui.js";
 import { montarAuth } from "../modules/auth/auth.js";
-import { montarPanel } from "../modules/dashboard/panel.js";
-import { montarMovimientos } from "../modules/transactions/movimientos.js";
-import { montarCategorias } from "../modules/categories/categorias.js";
-import { montarAnalisis } from "../modules/analysis/analisis.js";
-import { montarMetas } from "../modules/goals/metas.js";
-import { montarPerfil } from "../modules/profile/perfil.js";
 
 const VISTAS = {
   "/login":        { plantilla: "tpl-auth", publica: true, titulo: "Iniciar sesión" },
   "/registro":     { plantilla: "tpl-auth", publica: true, titulo: "Crear cuenta" },
-  "/panel":        { plantilla: "tpl-panel", titulo: "Resumen financiero", controlador: montarPanel, mes: true },
-  "/movimientos":  { plantilla: "tpl-movimientos", titulo: "Movimientos", controlador: montarMovimientos },
-  "/categorias":   { plantilla: "tpl-categorias", titulo: "Categorías", controlador: montarCategorias },
-  "/analisis":     { plantilla: "tpl-analisis", titulo: "Análisis", controlador: montarAnalisis },
-  "/metas":        { plantilla: "tpl-metas", titulo: "Metas de ahorro", controlador: montarMetas },
-  "/perfil":       { plantilla: "tpl-perfil", titulo: "Perfil", controlador: montarPerfil },
+  "/panel":        { plantilla: "tpl-panel", titulo: "Resumen financiero", cargar: () => import("../modules/dashboard/panel.js").then(m => m.montarPanel), mes: true },
+  "/movimientos":  { plantilla: "tpl-movimientos", titulo: "Movimientos", cargar: () => import("../modules/transactions/movimientos.js").then(m => m.montarMovimientos) },
+  "/categorias":   { plantilla: "tpl-categorias", titulo: "Categorías", cargar: () => import("../modules/categories/categorias.js").then(m => m.montarCategorias) },
+  "/analisis":     { plantilla: "tpl-analisis", titulo: "Análisis", cargar: () => import("../modules/analysis/analisis.js").then(m => m.montarAnalisis) },
+  "/metas":        { plantilla: "tpl-metas", titulo: "Metas de ahorro", cargar: () => import("../modules/goals/metas.js").then(m => m.montarMetas) },
+  "/perfil":       { plantilla: "tpl-perfil", titulo: "Perfil", cargar: () => import("../modules/profile/perfil.js").then(m => m.montarPerfil) },
 };
 
 let limpiezaPrevista = null;
+let navegacion;
 
 export function navegar(ruta) {
   if (location.hash !== `#${ruta}`) location.hash = `#${ruta}`;
@@ -193,9 +188,14 @@ async function renderizar() {
     return navegar("/panel");
   }
 
+  navegacion?.abort();
+  navegacion = new AbortController();
+  const { signal } = navegacion;
+  limpiezaPrevista?.();
+  limpiezaPrevista = null;
+
   // Vista pública (login/registro): sin shell
   if (vista.publica) {
-    if (limpiezaPrevista) { limpiezaPrevista(); limpiezaPrevista = null; }
     const app = document.getElementById("app");
     app.replaceChildren(plantilla(vista.plantilla));
     pintarIconos(app);
@@ -211,21 +211,30 @@ async function renderizar() {
   document.getElementById("selector-mes").hidden = !vista.mes;
   actualizarDatosUsuario();
 
-  // Limpieza de la vista anterior (gráficos, listeners)
-  if (limpiezaPrevista) { limpiezaPrevista(); limpiezaPrevista = null; }
-
   const main = document.getElementById("contenido-main");
   main.replaceChildren(plantilla(vista.plantilla));
   pintarIconos(main);
   main.focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 
-  if (vista.controlador) limpiezaPrevista = await vista.controlador(main);
+  try {
+    const montar = await vista.cargar();
+    if (signal.aborted) return;
+    const limpiar = await montar(main, signal);
+    if (signal.aborted) limpiar?.();
+    else limpiezaPrevista = limpiar;
+  } catch (error) {
+    if (signal.aborted) return;
+    console.error("No se pudo abrir la vista", error);
+    main.replaceChildren(el("button", { type: "button", class: "btn btn-primario",
+      onclick: () => location.reload() }, "No se pudo abrir la vista. Recargar"));
+  }
 }
 
 /** Arranque del router. */
 export async function iniciarRouter() {
   window.addEventListener("flux:fin", ({ detail }) => {
+    navegacion?.abort();
     document.querySelectorAll("dialog[open]").forEach(d => {
       d.close();
       if (d.id !== "aviso-sesion") d.remove();

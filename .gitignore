@@ -32,6 +32,7 @@ htmlcov/
 tests/*
 !tests/test_sessions.py
 !tests/browser_sessions.py
+!tests/frontend_lab.py
 
 
 # Logs

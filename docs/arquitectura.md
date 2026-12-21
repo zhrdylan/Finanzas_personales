@@ -179,9 +179,13 @@ Capas aplicadas (revisar `README.md §6.1` para el detalle funcional):
   tarjetas, tablas, badges, modales, drawer, toasts), `views/` (estilos
   específicos por vista) y `responsive.css`. Sin Tailwind ni estilos inline
   salvo colores dinámicos de categoría (datos, no presentación).
-- **Chart.js** se sirve desde `static/vendor/` (funciona sin internet).
-- Logotipo propio en `static/img/` (`logo-icon.png` transparente en sidebar y
-  login; `favicon.ico` como ícono del navegador).
+- El orden de los módulos CSS está en `app/static/css/orden.txt`. Al iniciar el proceso,
+  `app/frontend.py` los combina en memoria. CSS, icon-ui.png y logo-ui.webp usan rutas
+  con la huella del contenido y caché pública de un año. Al cambiar HTML, CSS o esas
+  imágenes reiniciar el servidor. Evitar rutas relativas en el CSS combinado.
+- El router importa las vistas privadas bajo demanda. Chart.js se carga localmente
+  cuando se monta el panel o el análisis. Ver [mediciones de la fase 2.1](fase-2-1.md).
+
 
 ### HTML semántico y accesibilidad (Fase 3, objetivo WCAG 2.2 AA)
 

@@ -76,7 +76,7 @@ finanzas-personales/
 │   ├── templates/index.html      # SPA (plantillas <template> por vista)
 │   └── static/
 │       ├── css/                  # tokens, reset, base, layout, components/, views/, responsive
-│       ├── img/                  # logo-icon.png (sidebar/login), favicon.ico
+│       ├── img/                  # logo-ui.webp (sidebar/login), icon-ui.png
 │       ├── js/
 │       │   ├── core/             # api (HTTP + renovación de tokens), router, sesión, config
 │       │   ├── services/         # endpoints.js (único punto de acceso a la API)

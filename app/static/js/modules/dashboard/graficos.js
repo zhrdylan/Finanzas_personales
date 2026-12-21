@@ -1,3 +1,8 @@
+/** El módulo UMD local registra Chart en globalThis y comparte la descarga. */
+export function cargarChart() {
+  return import("../../../vendor/chart.umd.js");
+}
+
 /**
  * Gráficos del panel con Chart.js (servido localmente, sin CDN).
  * Encapsula la construcción y destrucción de los gráficos.

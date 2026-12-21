@@ -9,7 +9,7 @@ import { monedaActual } from "../../core/sesion.js";
 import { el, ICONOS } from "../../utils/dom.js";
 import { dinero, etiquetaMes, fechaCorta } from "../../utils/formato.js";
 import { estadoVacio } from "../../utils/ui.js";
-import { crearLineaPorcentaje, destruir } from "../dashboard/graficos.js";
+import { cargarChart, crearLineaPorcentaje, destruir } from "../dashboard/graficos.js";
 
 /** Severidad de la anomalía (backend) con fallback al corte clásico. */
 function severidadDe(a) {
@@ -41,7 +41,7 @@ function svgIcono(nombre) {  const svg = document.createElementNS("http://www.w3
   return svg;
 }
 
-export async function montarAnalisis(main) {
+export async function montarAnalisis(main, signal) {
   const hero = main.querySelector("#hero-prediccion");
   const contAnomalias = main.querySelector("#anomalias-contenido");
   let graficoAhorro = null;
@@ -51,11 +51,13 @@ export async function montarAnalisis(main) {
   try {
     const moneda = monedaActual();
     const [prediccion, evolucion, anomalias] = await Promise.all([
-      api.panel.prediccion(moneda),
-      api.panel.evolucion(moneda),
-      api.panel.anomalias(),
+      api.panel.prediccion(moneda, signal),
+      api.panel.evolucion(moneda, signal),
+      api.panel.anomalias(signal),
+      cargarChart(),
     ]);
 
+    if (signal.aborted) return;
     /* --------------------------- Hero predicción --------------------------- */
     if (!prediccion.disponible) {
       hero.replaceChildren(
@@ -145,6 +147,7 @@ export async function montarAnalisis(main) {
           anomalias.umbral || ""));
     }
   } catch (error) {
+    if (signal.aborted) return;
     estadoVacio(hero, `No se pudo cargar el análisis: ${error.message}`);
     estadoVacio(contAnomalias, "Sin datos de anomalías.");
   }

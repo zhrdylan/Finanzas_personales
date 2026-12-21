@@ -1,0 +1,61 @@
+"""Prueba de carga contra la instancia local con los datos de la fase 0."""
+
+import os
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.set_default_timeout(6000)
+    page.add_init_script("Object.defineProperty(AbortSignal, 'any', {value: undefined})")
+    errors = []
+    urls = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("request", lambda req: urls.append(req.url))
+    page.goto("http://127.0.0.1:8123/")
+    page.wait_for_selector("#login-usuario")
+    assert not any("chart.umd" in u or ("/modules/" in u and "/auth/" not in u) for u in urls)
+    assert len(page.locator("link[rel=stylesheet]").all()) == 1
+    page.fill("#login-usuario", "fluxlab")
+    page.fill("#login-password", os.environ["LAB_PASSWORD"])
+    paused = []
+    page.route("**/panel/completo?*", lambda route: paused.append(route))
+    page.click("#form-login button[type=submit]")
+    expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
+    assert len(paused) == 1
+    paused.pop().continue_()
+    page.wait_for_function("window.Chart && !!Chart.getChart('grafico-linea')")
+    page.evaluate("location.hash='/analisis'")
+    page.wait_for_function("!!Chart.getChart('grafico-ahorro')")
+    assert sum("chart.umd" in u for u in urls) == 1
+    for route in ("categorias", "movimientos", "metas", "perfil"):
+        with page.expect_request("**/modules/**/" + route + ".js"):
+            page.evaluate("route=>location.hash='/'+route", route)
+        page.wait_for_load_state("networkidle")
+    page.evaluate("location.hash='/panel'")
+    expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
+    page.evaluate("location.hash='/perfil'")
+    expect(page.locator("#form-perfil")).to_be_visible()
+    assert len(paused) == 1
+    paused.pop().abort()
+    page.wait_for_load_state("networkidle")
+    page.unroute("**/panel/completo?*")
+    page.route(
+        "**/panel/completo?*", lambda route: route.fulfill(status=503, json={"detail": "Prueba"})
+    )
+    page.evaluate("location.hash='/panel'")
+    expect(page.locator("#error-panel button")).to_be_visible()
+    expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
+    page.unroute("**/panel/completo?*")
+    page.click("#error-panel button")
+    page.wait_for_function("!!Chart.getChart('grafico-linea')")
+    assert not errors, errors
+    page.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        chromium = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH"))
+        check(chromium)
+        chromium.close()

@@ -17,7 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -27,6 +27,7 @@ from app import __version__
 from app.core.config import settings
 from app.core.database import engine
 from app.core.rate_limit import limiter
+from app.frontend import preparar_recursos
 from app.modules.auth.router import router as auth_router
 from app.modules.categories.router import router as categories_router
 from app.modules.dashboard.router import router as dashboard_router
@@ -112,13 +113,26 @@ app.include_router(exports_router, prefix=settings.API_V1_PREFIX)
 
 
 # ------------------------------ Frontend (SPA) ------------------------------ #
+_index, _recursos = preparar_recursos(STATIC_DIR, TEMPLATES_DIR / "index.html")
+
+
+@app.get("/assets/{nombre}", include_in_schema=False)
+async def recurso(nombre: str):
+    if nombre not in _recursos:
+        return Response(status_code=404)
+    datos, tipo = _recursos[nombre]
+    return Response(
+        datos, media_type=tipo, headers={"Cache-Control": "public, max-age=31536000, immutable"}
+    )
+
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/", include_in_schema=False)
 async def indice():
     """Sirve el SPA (templates/index.html)."""
-    return FileResponse(TEMPLATES_DIR / "index.html")
+    return HTMLResponse(_index, headers={"Cache-Control": "no-cache"})
 
 
 # ------------------------------ Salud ---------------------------------------- #
