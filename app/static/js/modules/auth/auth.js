@@ -60,7 +60,7 @@ function mostrarErrorGoogle(raiz, mensaje) {
  * Sin Client ID configurado (o sin internet) el bloque queda oculto y el
  * login con contraseña sigue intacto.
  */
-async function inicializarGoogle(raiz) {
+async function inicializarGoogle(raiz, signal) {
   let config = null;
   try {
     config = await api.googleConfig();
@@ -73,7 +73,7 @@ async function inicializarGoogle(raiz) {
   } catch {
     return; // sin internet: sin botón de Google
   }
-  if (!window.google?.accounts?.id) return;
+  if (signal.aborted || !window.google?.accounts?.id) return;
 
   window.google.accounts.id.initialize({
     client_id: config.client_id,
@@ -94,65 +94,31 @@ async function inicializarGoogle(raiz) {
     auto_select: false,
   });
 
-  // Renderiza el botón con el ancho del BLOQUE (no del div vacío: con
-  // align-items:center un div vacío mide 0 aunque esté visible y el botón
-  // jamás se renderizaría). Fallback topado si el layout aún no resolvió.
-  const botonesGoogle = ["google-btn-login", "google-btn-registro"];
-  const renderizados = new Set();
-  function anchoBoton(contenedor) {
-    const bloque = contenedor.parentElement;
-    const medido = bloque ? bloque.clientWidth : 0;
-    if (medido > 0) return Math.min(medido, 400);
-    return 0;
-  }
-  function renderizarBoton(boton) {
-    if (renderizados.has(boton)) return true;
-    const contenedor = raiz.querySelector(`#${boton}`);
-    if (!contenedor) return false;
-    let ancho = anchoBoton(contenedor);
-    if (ancho === 0) {
-      // Layout sin resolver o pestaña oculta: se reintenta en el próximo
-      // frame; si sigue oculta queda pendiente al observador de pestañas.
-      requestAnimationFrame(() => {
-        if (renderizados.has(boton)) return;
-        const reintento = raiz.querySelector(`#${boton}`);
-        if (!reintento || anchoBoton(reintento) === 0) return;
-        renderizarBoton(boton);
-      });
-      return false;
-    }
-    try {
-      window.google.accounts.id.renderButton(contenedor, {
-        theme: "outline", size: "large", shape: "pill", width: ancho,
-      });
-    } catch (error) {
-      console.info("No se pudo renderizar el botón de Google:", error);
-      return false;
-    }
-    renderizados.add(boton);
-    return true;
-  }
-
-  // Marca GIS como listo y muestra solo el bloque de la pestaña activa ANTES
-  // de medir (medir un bloque oculto daría 0 y GIS usaría su ancho por defecto).
+  // Medir el espacio disponible al mostrar cada pestaña y al redimensionar.
   raiz.dataset.googleListo = "1";
-  const esRegistro = raiz.querySelector("#tab-registro").getAttribute("aria-selected") === "true";
-  alternarPestana(raiz, esRegistro);
-
-  for (const boton of botonesGoogle) renderizarBoton(boton);
-  // El bloque de la otra pestaña se renderiza perezoso al mostrarse.
-  const observador = new MutationObserver(() => {
-    let pendientes = 0;
-    for (const boton of botonesGoogle) {
-      if (!renderizados.has(boton) && !renderizarBoton(boton)) pendientes += 1;
+  alternarPestana(raiz, raiz.querySelector("#tab-registro").getAttribute("aria-selected") === "true");
+  const observador = new ResizeObserver(entradas => {
+    for (const { target, contentRect } of entradas) {
+      const ancho = Math.min(400, Math.floor(contentRect.width));
+      if (!ancho || target.dataset.ancho === String(ancho)) continue;
+      target.replaceChildren();
+      try {
+        window.google.accounts.id.renderButton(target, {
+          theme: "outline", size: "large",
+          ...(ancho < 260 ? { type: "icon", shape: "circle" } : { shape: "pill", width: ancho }),
+        });
+        target.dataset.ancho = String(ancho);
+      } catch {
+        mostrarErrorGoogle(raiz, "No se pudo cargar el botón de Google.");
+      }
     }
-    if (pendientes === 0) observador.disconnect();
   });
-  observador.observe(raiz, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+  raiz.querySelectorAll(".google-bloque > div").forEach(div => observador.observe(div));
+  signal.addEventListener("abort", () => observador.disconnect(), { once: true });
   pintarIconos(raiz);
 }
 
-export function montarAuth(raiz, esRegistro = false) {
+export function montarAuth(raiz, esRegistro = false, signal = new AbortController().signal) {
   // El logo ya es un <img> en la plantilla (logo-icon.png transparente);
   // no inyectar SVG aquí para no romperlo.
 
@@ -224,5 +190,5 @@ export function montarAuth(raiz, esRegistro = false) {
   });
 
   /* ------------------------- Google (si habilitado) ------------------------ */
-  inicializarGoogle(raiz);
+  inicializarGoogle(raiz, signal);
 }

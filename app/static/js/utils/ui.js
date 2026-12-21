@@ -32,9 +32,9 @@ export function toast(mensaje, tipo = "info", duracion = 4200) {
  * ------------------------------------------------------------------ */
 
 export function estadoCargando(contenedor, texto = "Cargando…") {
-  mostrarEstado(contenedor, el("div", { class: "estado", role: "status" },
-    el("i", { class: "spinner", "aria-hidden": "true" }),
-    el("p", {}, texto)));
+  mostrarEstado(contenedor, el("div", { class: "lista-skeleton", role: "status" },
+    el("span", { class: "solo-lectores" }, texto),
+    ...Array.from({ length: 4 }, () => el("div", { class: "fila-cargando", "aria-hidden": "true" }))));
 }
 
 export function estadoVacio(contenedor, mensaje, accion) {

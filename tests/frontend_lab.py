@@ -24,11 +24,15 @@ def check(browser):
     page.click("#form-login button[type=submit]")
     expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
     assert len(paused) == 1
+    expect(page.locator(".rejilla-graficos")).to_have_attribute("aria-busy", "true")
+    expect(page.locator("#kpis")).to_have_attribute("aria-busy", "true")
     analisis = []
     page.route("**/panel/analitica?*", lambda route: analisis.append(route))
     paused.pop().continue_()
     page.wait_for_function("window.Chart && !!Chart.getChart('grafico-linea')")
     expect(page.locator("#kpi-balance")).not_to_have_text("—")
+    expect(page.locator(".rejilla-graficos")).to_have_attribute("aria-busy", "false")
+    expect(page.locator("#kpi-prediccion-valor")).to_have_attribute("aria-busy", "true")
     assert len(analisis) == 1
     analisis.pop().fulfill(status=503, json={"detail": "Prueba"})
     expect(page.locator("#error-analitica button")).to_be_visible()
@@ -58,6 +62,8 @@ def check(browser):
     )
     page.evaluate("location.hash='/panel'")
     expect(page.locator("#error-panel button")).to_be_visible()
+    expect(page.locator(".rejilla-graficos")).to_have_attribute("aria-busy", "false")
+    expect(page.locator("#kpi-prediccion-valor")).to_have_attribute("aria-busy", "false")
     expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
     page.unroute("**/panel/base?*")
     page.click("#error-panel button")

@@ -13,6 +13,7 @@ import { estaAutenticado } from "../core/api.js";
 import { obtenerUsuario, renovarTokens } from "./sesion.js";
 import { salir } from "./inactividad.js";
 import { el, pintarIconos, plantilla } from "../utils/dom.js";
+import { mesActual } from "../utils/formato.js";
 import { iniciales } from "../utils/formato.js";
 import { toast } from "../utils/ui.js";
 import { montarAuth } from "../modules/auth/auth.js";
@@ -199,7 +200,7 @@ async function renderizar() {
     const app = document.getElementById("app");
     app.replaceChildren(plantilla(vista.plantilla));
     pintarIconos(app);
-    await montarAuth(app.firstElementChild, ruta === "/registro");
+    await montarAuth(app.firstElementChild, ruta === "/registro", signal);
     return;
   }
 
@@ -218,9 +219,20 @@ async function renderizar() {
   window.scrollTo({ top: 0 });
 
   try {
-    const montar = await vista.cargar();
+    // Solapar la descarga del módulo con las dos consultas independientes.
+    const modulo = vista.cargar();
+    let inicio;
+    if (vista.mes) {
+      const mes = document.getElementById("input-mes").value || mesActual();
+      const base = api.panel.base(mes, signal);
+      const recientes = api.movimientos.listar({ pagina: 1, por_pagina: 5 }, signal);
+      // Manejar rechazos tempranos sin perder el error que consume la vista.
+      void Promise.allSettled([base, recientes]);
+      inicio = { mes, base, recientes };
+    }
+    const montar = await modulo;
     if (signal.aborted) return;
-    const limpiar = await montar(main, signal);
+    const limpiar = await montar(main, signal, inicio);
     if (signal.aborted) limpiar?.();
     else limpiezaPrevista = limpiar;
   } catch (error) {

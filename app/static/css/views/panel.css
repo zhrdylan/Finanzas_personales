@@ -69,14 +69,41 @@ i.linea-muestra, i.punto-muestra, i.leyenda-punto, i.figura-icono { font-style: 
 output.prediccion-valor { display: block; }
 small.leyenda-nombre { font-size: inherit; }
 
-#kpis[aria-busy="true"] .kpi-valor,
-.fila-cargando {
-  display: block;
-  color: transparent;
-  background: var(--color-nube);
-  border-radius: 8px;
-  width: 75%;
-  min-height: 1.3em;
-}
-.fila-cargando { margin: 16px; width: calc(100% - 32px); }
 #error-panel:empty { display: none; }
+:root { --skeleton: #e3eaf4; }
+:root[data-theme="dark"] { --skeleton: #2b3b54; }
+.inicio-skeleton {
+  width: min(92vw, 920px); display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.inicio-skeleton i { height: 98px; border-radius: 16px; }
+.inicio-skeleton i:first-child { grid-column: 1/-1; height: 32px; width: 42%; }
+.inicio-skeleton i:last-child { grid-column: 1/-1; height: 220px; }
+@media (max-width: 640px) { .inicio-skeleton { grid-template-columns: repeat(2, 1fr); } }
+.inicio-skeleton i, .fila-cargando, .rejilla-graficos[aria-busy="true"] figure::after,
+#kpis[aria-busy="true"] .kpi-valor:not(#kpi-prediccion-valor),
+#kpi-prediccion-valor[aria-busy="true"] {
+  background: var(--skeleton); color: transparent;
+  animation: pulso-carga 1.45s ease-in-out infinite alternate;
+}
+#kpis[aria-busy="true"] .kpi-valor:not(#kpi-prediccion-valor),
+#kpi-prediccion-valor[aria-busy="true"] {
+  border-radius: 8px; width: 72%; min-height: 1.25em;
+}
+.lista-skeleton { width: 100%; grid-column: 1/-1; }
+.fila-cargando {
+  height: 30px; margin: 20px 14px; border-radius: 7px;
+  mask-image: linear-gradient(to right, black 45%, transparent 45% 54%, black 54% 72%, transparent 72% 82%, black 82%);
+}
+.rejilla-graficos[aria-busy="true"] figure::after {
+  content: ""; position: absolute; inset: 10%; border-radius: 12px;
+  mask-image: repeating-linear-gradient(to top, black 0 14%, transparent 14% 21%);
+}
+.rejilla-graficos[aria-busy="true"] #dona-envoltura::after {
+  margin: auto; width: min(75%, 184px); height: auto; aspect-ratio: 1;
+  inset: auto; border-radius: 50%; mask-image: radial-gradient(circle, transparent 42%, black 43%);
+}
+@keyframes pulso-carga { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .inicio-skeleton i, .fila-cargando, .rejilla-graficos figure::after, #kpis .kpi-valor { animation: none !important; }
+}

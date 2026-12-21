@@ -29,8 +29,10 @@
   <div id="app">
     <!-- Estado inicial: se muestra mientras arranca el router -->
     <div class="pantalla-carga" role="status">
-      <i class="spinner spinner-grande" aria-hidden="true"></i>
-      <p>Cargando Flux…</p>
+      <span class="solo-lectores">Cargando Flux…</span>
+      <div class="inicio-skeleton" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
     </div>
   </div>
 
@@ -276,7 +278,7 @@
               <i class="kpi-icono" data-icono="tendencia" aria-hidden="true"></i>
             </header>
             <div>
-              <output class="kpi-valor texto-flujo" id="kpi-prediccion-valor">—</output>
+              <output class="kpi-valor texto-flujo" id="kpi-prediccion-valor" aria-busy="true">—</output>
               <small class="kpi-nota">Regresión lineal</small>
             </div>
           </a>
@@ -296,7 +298,7 @@
       </section>
 
       <!-- Gráficos -->
-      <div class="rejilla-graficos">
+      <div class="rejilla-graficos" aria-busy="true">
         <section class="tarjeta tarjeta-grafico" aria-labelledby="dona-titulo">
           <h3 id="dona-titulo">Gastos por categoría</h3>
           <figure class="grafico-envoltura" id="dona-envoltura">
@@ -328,7 +330,7 @@
           <h3 id="recientes-titulo">Movimientos recientes</h3>
           <a class="enlace-accion" href="#/movimientos">Ver todos los movimientos <i data-icono="flechaDerecha" aria-hidden="true"></i></a>
         </div>
-        <div class="tabla-scroll" id="recientes-contenido" aria-live="polite"></div>
+        <div class="tabla-scroll" id="recientes-contenido" aria-live="polite" aria-busy="true"><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div><div class="fila-cargando" aria-hidden="true"></div></div>
       </section>
     </section>
   </template>

@@ -52,7 +52,7 @@ function mesValidoOMesActual(valor) {
   return PATRON_MES.test(valor || "") ? valor : mesActual();
 }
 
-export function montarPanel(main, vista) {
+export function montarPanel(main, vista, inicio) {
   const inputMes = document.getElementById("input-mes");
   // No pisar el mes elegido por el usuario al volver a la vista; solo
   // inicializar si está vacío o es inválido.
@@ -74,6 +74,7 @@ export function montarPanel(main, vista) {
   let graficoLinea = null;
 
   const kpis = main.querySelector("#kpis");
+  const graficos = main.querySelector(".rejilla-graficos");
   const errorPanel = main.querySelector("#error-panel");
   const errorAnalitica = el("div", { id: "error-analitica" });
   let monedaAnalizada = null;
@@ -82,6 +83,7 @@ export function montarPanel(main, vista) {
     monedaAnalizada = moneda;
     errorAnalitica.remove();
     contenedores.banner.hidden = true;
+    contenedores.prediccion.setAttribute("aria-busy", "true");
     contenedores.prediccion.textContent = "…";
     main.querySelector("#kpi-prediccion").title = "";
     try {
@@ -113,16 +115,19 @@ export function montarPanel(main, vista) {
       estadoError(errorAnalitica, "No se pudieron cargar la predicción y las anomalías.",
         el("button", { class: "btn btn-secundario", type: "button",
           onclick: () => cargarAnalitica(moneda) }, "Reintentar"));
+    } finally {
+      if (monedaAnalizada === moneda) contenedores.prediccion.setAttribute("aria-busy", "false");
     }
   }
 
   let consulta;
   vista.addEventListener("abort", () => consulta?.abort(), { once: true });
-  async function cargar(mes) {
+  async function cargar(mes, inicial) {
     if (vista.aborted) return;
     consulta?.abort();
     consulta = new AbortController();
     const signal = consulta.signal;
+    graficos.setAttribute("aria-busy", "true");
     kpis.setAttribute("aria-busy", "true");
     errorPanel.replaceChildren();
     contenedores.ahorro.hidden = true;
@@ -136,7 +141,7 @@ export function montarPanel(main, vista) {
     }
     const chart = cargarChart().then(() => true, () => false);
     try {
-      const panel = await api.panel.base(mes, signal);
+      const panel = await (inicial ?? api.panel.base(mes, signal));
       if (signal.aborted) return;
       kpis.setAttribute("aria-busy", "false");
       // Totales ya convertidos por el backend; la moneda la indica la respuesta.
@@ -206,18 +211,21 @@ export function montarPanel(main, vista) {
     } catch (error) {
       if (signal.aborted) return;
       kpis.setAttribute("aria-busy", "false");
+      if (monedaAnalizada === null) contenedores.prediccion.setAttribute("aria-busy", "false");
       estadoError(errorPanel, "No se pudo cargar el resumen.",
         el("button", { class: "btn btn-secundario", type: "button", onclick: () => cargar(mes) }, "Reintentar"));
+    } finally {
+      if (!signal.aborted) graficos.setAttribute("aria-busy", "false");
     }
   }
 
   // La lista global no depende del mes seleccionado.
-  async function cargarRecientes() {
+  async function cargarRecientes(inicial) {
     contenedores.recientes.setAttribute("aria-busy", "true");
     contenedores.recientes.replaceChildren(...Array.from({ length: 5 }, () =>
       el("div", { class: "fila-cargando", "aria-hidden": "true" })));
     try {
-      const recientes = await api.movimientos.listar({ pagina: 1, por_pagina: 5 }, vista);
+      const recientes = await (inicial ?? api.movimientos.listar({ pagina: 1, por_pagina: 5 }, vista));
       if (vista.aborted) return;
       if (!recientes.items.length) {
         contenedores.recientes.replaceChildren(
@@ -242,7 +250,7 @@ export function montarPanel(main, vista) {
     } catch (error) {
       if (vista.aborted) return;
       estadoError(contenedores.recientes, `No se pudieron cargar los movimientos: ${error.message}`,
-        el("button", { class: "btn btn-secundario", type: "button", onclick: cargarRecientes }, "Reintentar"));
+        el("button", { class: "btn btn-secundario", type: "button", onclick: () => cargarRecientes() }, "Reintentar"));
     } finally {
       contenedores.recientes.setAttribute("aria-busy", "false");
     }
@@ -261,8 +269,8 @@ export function montarPanel(main, vista) {
   // KPI de predicción ya es un <a href="#/analisis"> en la plantilla:
   // la navegación es nativa, sin listener clicable sobre article.
 
-  cargarRecientes();
-  cargar(mesValidoOMesActual(inputMes.value));
+  cargarRecientes(inicio?.recientes);
+  cargar(inputMes.value, inicio?.mes === inputMes.value ? inicio.base : undefined);
 
   // Limpieza al abandonar la vista
   return () => {

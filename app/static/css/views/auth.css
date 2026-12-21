@@ -73,13 +73,22 @@
   color: var(--color-texto-suave);
 }
 
-/* Red de seguridad: ni el iframe de Google puede empujar el layout. */
-.google-bloque,
+.auth-fondo { grid-template-columns: minmax(0, 1fr); }
+.auth-tarjeta, .auth-tarjeta form, .google-bloque { min-width: 0; }
 .google-bloque > div {
-  max-width: 100%;
-  overflow: hidden;
+  width: 100%; min-width: 0; min-height: 40px;
+  display: flex; justify-content: center; align-items: center;
 }
-
+@media (max-width: 420px) {
+  .auth-fondo { padding: 10px; }
+  .auth-tarjeta { padding: 32px clamp(12px, 5vw, 22px); }
+  .auth-tarjeta .conmutador button { padding: 9px 2px; white-space: normal; }
+  .auth-tarjeta .campo input { min-width: 0; font-size: 16px; }
+  .recordar-sesion label { font-size: 13px; }
+  .recordar-sesion input { flex: none; }
+  .auth-tarjeta .tema-disparador { width: 40px; padding: 0; }
+  .auth-tarjeta .tema-flecha { display: none; }
+}
 .recordar-sesion { display: grid; gap: 4px; }
 .recordar-sesion label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .recordar-sesion input { width: 17px; height: 17px; accent-color: var(--color-primario); }
