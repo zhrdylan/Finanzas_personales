@@ -36,29 +36,29 @@
 
   <!-- ========================= VISTA: INICIAR SESIÓN / REGISTRO ========================= -->
   <template id="tpl-tema">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <g class="tema-system">
-        <rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/>
-        <path d="M12 17v4m-4 0h8"/>
-      </g>
-      <g class="tema-light">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
-      </g>
-      <path class="tema-dark" d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>
-    </svg>
-    <select aria-label="Tema de la aplicación">
-      <option value="light">Claro</option>
-      <option value="dark">Oscuro</option>
-      <option value="system">Sistema</option>
-    </select>
+    <button class="tema-disparador" type="button" aria-label="Tema de la aplicación" aria-haspopup="menu" aria-expanded="false">
+      <svg class="tema-icono-actual" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="tema-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><g class="tema-dark"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></g><g class="tema-system"><rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/><path d="M12 17v4m-4 0h8"/></g></svg>
+      <span class="tema-actual">Sistema</span>
+      <svg class="tema-flecha" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </button>
+    <div class="tema-menu" role="menu" aria-label="Tema de la aplicación" hidden>
+      <p class="tema-menu-titulo" aria-hidden="true">Apariencia</p>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-modo="light">
+        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>Claro</span><svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+      </button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-modo="dark">
+        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></svg><span>Oscuro</span><svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+      </button>
+      <button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-modo="system">
+        <svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="20" height="13.5" rx="2.5"/><path d="M12 17v4m-4 0h8"/></svg><span>Sistema</span><svg class="tema-marca" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+      </button>
+    </div>
   </template>
 
   <template id="tpl-auth">
     <main class="auth-fondo">
       <section class="tarjeta auth-tarjeta" aria-labelledby="auth-titulo">
-        <flux-tema class="btn-circular"></flux-tema>
+        <flux-tema class="tema-compacto"></flux-tema>
         <img class="auth-logo" src="{{logo-ui.webp}}" alt="Flux" width="56" height="56">
         <h1 id="auth-titulo">Flux</h1>
         <p class="auth-eslogan">Tu dinero, en movimiento</p>
@@ -197,7 +197,7 @@
           </div>
 
           <div class="topbar-acciones">
-            <flux-tema class="btn-circular"></flux-tema>
+            <flux-tema class="tema-compacto"></flux-tema>
             <div class="campana" id="campana-wrap">
               <button type="button" class="btn-circular" id="btn-campana"
                       aria-label="Notificaciones de anomalías" aria-expanded="false" aria-controls="campana-menu">
@@ -558,7 +558,7 @@
               <p>Elige un tema para este navegador. Sistema sigue el modo de tu dispositivo.</p>
             </div>
           </div>
-          <flux-tema class="campo"></flux-tema>
+          <flux-tema class="tema-perfil"></flux-tema>
         </div>
         <div class="preferencia-fila">
           <div class="preferencia-datos">
