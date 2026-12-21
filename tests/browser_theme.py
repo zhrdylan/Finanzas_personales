@@ -5,13 +5,19 @@ import os
 from playwright.sync_api import expect, sync_playwright
 
 BASE = "http://127.0.0.1:8123/"
-THEME = "flux-tema select"
+THEME = "flux-tema"
+
+
+def elegir(page, selector, mode):
+    control = page.locator(selector).first
+    control.locator(".tema-disparador").click()
+    control.locator(f"[data-modo={mode}]").click()
 
 
 def check(page, mode, preference):
     expect(page.locator("html")).to_have_attribute("data-theme", mode)
-    for select in page.locator(THEME).all():
-        expect(select).to_have_value(preference)
+    for control in page.locator(THEME).all():
+        expect(control.locator(f"[data-modo={preference}]")).to_have_attribute("aria-checked", "true")
     assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == mode
 
 
@@ -25,9 +31,27 @@ def run(browser):
     page.wait_for_selector("#login-usuario")
     check(page, "dark", "system")
     assert page.evaluate("localStorage.getItem('flux.theme')") is None
+    trigger = page.locator(THEME + " .tema-disparador")
+    trigger.focus()
+    page.keyboard.press("ArrowDown")
+    expect(page.locator(THEME + " [data-modo=system]")).to_be_focused()
+    page.keyboard.press("Home")
+    expect(page.locator(THEME + " [data-modo=light]")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(trigger).to_be_focused()
+    expect(page.locator(THEME + " .tema-menu")).to_be_hidden()
+    page.fill("#login-password", "prueba-ui")
+    eye = page.locator("#form-login .btn-ojo")
+    eye.click()
+    expect(page.locator("#login-password")).to_have_attribute("type", "text")
+    expect(eye).to_have_attribute("aria-pressed", "true")
+    eye.click()
+    expect(page.locator("#login-password")).to_have_attribute("type", "password")
+    expect(eye).to_have_attribute("aria-pressed", "false")
+    page.fill("#login-password", "")
     page.emulate_media(color_scheme="light")
     check(page, "light", "system")
-    page.select_option(THEME, "dark")
+    elegir(page, THEME, "dark")
     # Capturar el tema al terminar de analizar el HTML, antes de iniciar el router.
     page.add_init_script("""document.addEventListener("readystatechange", () => {
         if (document.readyState === "interactive") {
@@ -47,7 +71,7 @@ def run(browser):
     other = ctx.new_page()
     other.goto(BASE)
     other.wait_for_selector("#login-usuario")
-    other.select_option(THEME, "light")
+    elegir(other, THEME, "light")
     check(page, "light", "light")
     other.close()
     page.fill("#login-usuario", "fluxlab")
@@ -55,7 +79,7 @@ def run(browser):
     page.click("#form-login button[type=submit]")
     page.wait_for_function("window.Chart && Chart.getChart('grafico-linea')")
     page.evaluate("window.linea = Chart.getChart('grafico-linea')")
-    page.select_option(".topbar " + THEME, "dark")
+    elegir(page, ".topbar " + THEME, "dark")
     check(page, "dark", "dark")
     page.wait_for_function("""() => Chart.getChart('grafico-linea') === window.linea &&
         linea.scales.x.options.ticks.color.toLowerCase() === '#94a3b8'""")
@@ -72,6 +96,11 @@ def run(browser):
             rect('#titulo-seccion').width > 50 &&
             (a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom);
         }"""), width
+        control = page.locator(".topbar " + THEME)
+        control.locator(".tema-disparador").click()
+        bounds = control.locator(".tema-menu").bounding_box()
+        assert bounds and bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= width, width
+        page.keyboard.press("Escape")
     page.set_viewport_size({"width": 1200, "height": 844})
     assert page.evaluate("""() => {
       const balance = document.querySelector('#kpi-balance');
@@ -87,14 +116,14 @@ def run(browser):
     page.keyboard.press("Escape")
     page.click("#btn-avatar")
     page.wait_for_selector(".preferencia-fila " + THEME)
-    page.select_option(".preferencia-fila " + THEME, "system")
+    elegir(page, ".preferencia-fila " + THEME, "system")
     check(page, "light", "system")
     page.emulate_media(color_scheme="dark")
     check(page, "dark", "system")
     page.evaluate("location.hash='/analisis'")
     page.wait_for_function("!!Chart.getChart('grafico-ahorro')")
-    page.select_option(THEME, "light")
-    page.select_option(THEME, "dark")
+    elegir(page, THEME, "light")
+    elegir(page, THEME, "dark")
     check(page, "dark", "dark")
     assert page.evaluate("Object.keys(localStorage)") == ["flux.theme"]
     ctx.close()
@@ -111,7 +140,7 @@ def run(browser):
         p.goto(BASE)
         p.wait_for_selector("#login-usuario")
         check(p, "dark", "system")
-        p.select_option(THEME, "light")
+        elegir(p, THEME, "light")
         check(p, "light", "light")
         p.close()
     assert not errors, errors
