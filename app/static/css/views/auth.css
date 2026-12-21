@@ -73,6 +73,23 @@
   color: var(--color-texto-suave);
 }
 
+/* En tema oscuro, el icono oficial queda solo debajo del separador. */
+[data-theme="dark"] .google-separador {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-primario);
+}
+[data-theme="dark"] .google-separador::before,
+[data-theme="dark"] .google-separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--gradiente-flujo);
+  opacity: .45;
+}
+
 .auth-fondo { grid-template-columns: minmax(0, 1fr); }
 .auth-tarjeta, .auth-tarjeta form, .google-bloque { min-width: 0; }
 .google-bloque > div {

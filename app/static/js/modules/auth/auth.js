@@ -101,7 +101,7 @@ async function inicializarGoogle(raiz, signal) {
   function renderizarBoton(target) {
     const ancho = Math.min(400, Math.floor(target.clientWidth));
     const theme = document.documentElement.dataset.theme === "dark" ? "outline_dark" : "outline";
-    const compacto = ancho < 260;
+    const compacto = theme === "outline_dark" || ancho < 260;
     const estilo = `${theme}:${compacto ? "icono" : ancho}`;
     if (!ancho || target.dataset.estilo === estilo) return;
     target.replaceChildren();
