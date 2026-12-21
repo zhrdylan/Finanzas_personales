@@ -105,8 +105,8 @@ export async function montarPerfil(main) {
 
     try {
       await api.cambiarPassword({ password_actual: actual, password_nueva: nueva });
-      toast("Contraseña actualizada. Inicia sesión de nuevo.", "exito");
       limpiarTokens();
+      toast("Contraseña actualizada. Inicia sesión de nuevo.", "exito");
     } catch (error) {
       alertaFormulario(formPassword, error.message);
     }

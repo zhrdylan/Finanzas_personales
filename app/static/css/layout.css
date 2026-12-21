@@ -163,7 +163,7 @@ body.nav-abierta .sidebar { transform: translateX(0); }
 }
 
 /* Botón salir del sidebar: hover sutil como los links del nav (sin pastilla clara) */
-.btn-salir { color: rgba(221, 225, 255, 0.7); }
+.sidebar .btn-salir { color: rgba(221, 225, 255, 0.7); }
 /* Más específico que .btn-fantasma:hover para imponerse sin importar el orden */
 .sidebar .btn-salir:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
 

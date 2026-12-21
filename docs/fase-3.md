@@ -32,6 +32,6 @@ python tests/browser_sessions.py
 python -m unittest discover -s tests
 ```
 
-La prueba de apariencia pausa la carga de app.js para comprobar el tema inicial. Cubre cambios del sistema, recarga, sincronización entre pestañas, almacenamiento bloqueado o inválido, el formulario de movimiento, perfil y gráficos. Comprueba que no se superpongan el mes y el selector en cinco anchos entre 320 y 1.350 px y que un saldo largo quepa a 1.200 px.
+La prueba de apariencia comprueba el tema inicial al finalizar el análisis del HTML, antes de montar la primera vista. Cubre cambios del sistema, recarga, sincronización entre pestañas, almacenamiento bloqueado o inválido, el formulario de movimiento, perfil y gráficos. Comprueba que no se superpongan el mes y el selector en cinco anchos entre 320 y 1.350 px y que un saldo largo quepa a 1.200 px.
 
 Las pruebas locales de esta fase usan Chromium y datos sintéticos. La validación integral en otros navegadores y en el entorno de despliegue sigue pendiente.

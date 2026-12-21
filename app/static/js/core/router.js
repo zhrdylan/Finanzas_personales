@@ -239,7 +239,8 @@ export async function iniciarRouter() {
       d.close();
       if (d.id !== "aviso-sesion") d.remove();
     });
-    document.body.classList.remove("sin-scroll");
+    document.body.classList.remove("sin-scroll", "nav-abierta");
+    document.querySelector(".toast-zona")?.replaceChildren();
     document.getElementById("app").replaceChildren();
     if (detail === "expirada") toast("Tu sesión expiró. Inicia sesión de nuevo.", "error");
     if (detail === "cambio") toast("Se abrió otra sesión en este navegador.", "info");

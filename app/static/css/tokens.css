@@ -9,7 +9,7 @@
   --color-superficie: #ffffff;       /* tarjetas */
   --color-texto: #0d1843;            /* navy principal */
   --color-texto-medio: #424655;
-  --color-texto-suave: #737686;
+  --color-texto-suave: #676b7c;
   --color-borde: #c2c6d7;
 
   --color-primario: #0053ce;         /* azul Flux */
@@ -18,10 +18,10 @@
   --color-menta: #55ddac;
   --color-menta-suave: #75fac7;
 
-  --color-verde: #0B8A64;            /* ingresos */
-  --color-verde-suave: #008561;
+  --color-verde: #087858;            /* ingresos */
+  --color-verde-suave: #006e51;
   --color-verde-profundo: #00694c;
-  --color-rojo: #E5484D;             /* gastos */
+  --color-rojo: #c73242;             /* gastos */
   --color-rojo-fuerte: #ba1a1a;
 
   --color-lavanda: #ececff;          /* fondos de control tipo toggle */
@@ -30,7 +30,7 @@
   --color-crema: #f0efff;            /* anillos de gráficos */
 
   --color-amarillo-suave: #FEF3C7;
-  --color-amarillo-fuerte: #D97706;
+  --color-amarillo-fuerte: #955007;
   --color-rojo-suave: #ffdad6;
 
   /* ---------- Tipografía ---------- */

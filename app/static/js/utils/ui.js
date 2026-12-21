@@ -32,7 +32,7 @@ export function toast(mensaje, tipo = "info", duracion = 4200) {
  * ------------------------------------------------------------------ */
 
 export function estadoCargando(contenedor, texto = "Cargando…") {
-  contenedor.replaceChildren(el("div", { class: "estado", role: "status" },
+  mostrarEstado(contenedor, el("div", { class: "estado", role: "status" },
     el("i", { class: "spinner", "aria-hidden": "true" }),
     el("p", {}, texto)));
 }
@@ -42,6 +42,10 @@ export function estadoVacio(contenedor, mensaje, accion) {
     el("p", { class: "estado-titulo" }, mensaje)];
   if (accion) hijos.push(accion);
   const estado = el("div", { class: "estado", role: "status" }, ...hijos);
+  mostrarEstado(contenedor, estado);
+}
+
+function mostrarEstado(contenedor, estado) {
   // Si el contenedor es una lista (ul/ol), envolver en <li> para HTML válido.
   if (contenedor instanceof HTMLElement && /^(UL|OL)$/.test(contenedor.tagName)) {
     const item = el("li", { class: "estado-item" }, estado);
@@ -55,7 +59,7 @@ export function estadoError(contenedor, mensaje, reintentar) {
   const hijos = [el("p", { class: "estado-icono", "aria-hidden": "true" }, "😵"),
     el("p", { class: "estado-error" }, mensaje)];
   if (reintentar) hijos.push(reintentar);
-  contenedor.replaceChildren(el("div", { class: "estado", role: "alert" }, ...hijos));
+  mostrarEstado(contenedor, el("div", { class: "estado", role: "alert" }, ...hijos));
 }
 
 /**

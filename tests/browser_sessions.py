@@ -36,6 +36,8 @@ def test_flow(browser):
     a.set_default_timeout(5000)
     a.clock.install()
     a.goto(BASE)
+    a.wait_for_selector("#login-usuario")
+    a.wait_for_load_state("networkidle")
     a.evaluate("""() => {localStorage.setItem('flux.theme','dark');
         localStorage.setItem('flux.tokens','anterior'); localStorage.setItem('flux.usuario','anterior');}""")
     a.reload()
@@ -49,6 +51,8 @@ def test_flow(browser):
     b = ctx.new_page()
     b.goto(BASE)
     expect(b.locator("#titulo-seccion")).to_be_visible()
+    for tab in (a, b):
+        tab.wait_for_load_state("networkidle")
     a.evaluate("location.reload()")
     b.reload()
     for tab in (a, b):
@@ -100,6 +104,7 @@ def test_flow(browser):
         expect(tab.locator("#login-usuario")).to_be_visible()
         assert tab.evaluate("localStorage.getItem('flux.theme')") == "dark"
     assert not any(c["name"] == "flux_refresh" for c in ctx.cookies())
+    b.wait_for_load_state("networkidle")
     b.reload()
     expect(b.locator("#login-usuario")).to_be_visible()
     enter(a)

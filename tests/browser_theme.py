@@ -28,15 +28,15 @@ def run(browser):
     page.emulate_media(color_scheme="light")
     check(page, "light", "system")
     page.select_option(THEME, "dark")
-    # El tema debe estar aplicado incluso antes de iniciar el enrutador.
-    pending = []
-    page.route("**/static/js/app.js", lambda route: pending.append(route))
-    page.reload(wait_until="commit")
-    page.wait_for_selector(".pantalla-carga")
-    check(page, "dark", "dark")
-    assert pending
-    pending.pop().continue_()
-    page.unroute("**/static/js/app.js")
+    # Capturar el tema al terminar de analizar el HTML, antes de iniciar el router.
+    page.add_init_script("""document.addEventListener("readystatechange", () => {
+        if (document.readyState === "interactive") {
+            window.temaInicial = document.documentElement.dataset.theme;
+            window.cargaInicial = Boolean(document.querySelector(".pantalla-carga"));
+        }
+    })""")
+    page.reload()
+    assert page.evaluate("window.cargaInicial && window.temaInicial === 'dark'")
     page.wait_for_selector("#login-usuario")
     check(page, "dark", "dark")
     expect(page.locator(".auth-tarjeta")).to_have_css("background-color", "rgb(21, 31, 50)")

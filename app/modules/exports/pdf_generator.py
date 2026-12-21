@@ -7,9 +7,9 @@ Reporte financiero profesional con identidad de marca Flux:
 - Pie de página con paginación de dos pasadas ("Página X de Y") y texto de marca.
 """
 
+import os
 from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
-import os
 from pathlib import Path
 
 from reportlab.lib import colors
