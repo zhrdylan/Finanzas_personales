@@ -77,3 +77,10 @@
   overflow: hidden;
 }
 .barra-progreso { height: 100%; border-radius: 999px; }
+
+.prediccion-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}

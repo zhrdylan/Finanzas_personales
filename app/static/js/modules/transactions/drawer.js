@@ -30,7 +30,7 @@ export function abrirDrawerMovimiento(movimiento, alGuardar) {
   const tituloId = movimiento ? "drawer-titulo-editar" : "drawer-titulo-nuevo";
   titulo.setAttribute("id", tituloId);
   const panel = el("div", { class: "drawer" },
-    el("div", { class: "drawer-cabecera" }, titulo, btnCerrar),
+    el("header", { class: "drawer-cabecera" }, titulo, btnCerrar),
     form);
 
   const dialogo = el("dialog", { class: "drawer-dialog", "aria-labelledby": tituloId }, panel);
@@ -128,7 +128,7 @@ export function abrirDrawerMovimiento(movimiento, alGuardar) {
   form.append(
     conmutador, campoMonto, campoConcepto,
     campoFecha, campoCategoria, campoMetodo, campoMoneda, campoNotas, alerta,
-    el("div", { class: "drawer-pie" }, btnCancelar, btnGuardar),
+    el("footer", { class: "drawer-pie" }, btnCancelar, btnGuardar),
   );
   btnCancelar.addEventListener("click", cerrar);
 

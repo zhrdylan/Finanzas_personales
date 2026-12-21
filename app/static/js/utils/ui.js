@@ -21,7 +21,7 @@ function zonaToasts() {
 export function toast(mensaje, tipo = "info", duracion = 4200) {
   const icono = { exito: "✓", error: "!", info: "i" }[tipo] || "i";
   const aviso = el("div", { class: `toast toast-${tipo}`, role: tipo === "error" ? "alert" : "status" },
-    el("strong", { "aria-hidden": "true", style: { minWidth: "16px", textAlign: "center" } }, icono),
+    el("strong", { "aria-hidden": "true", class: "toast-icono" }, icono),
     el("p", { class: "toast-mensaje" }, mensaje));
   zonaToasts().append(aviso);
   setTimeout(() => aviso.remove(), duracion);
@@ -33,7 +33,7 @@ export function toast(mensaje, tipo = "info", duracion = 4200) {
 
 export function estadoCargando(contenedor, texto = "Cargando…") {
   mostrarEstado(contenedor, el("div", { class: "lista-skeleton", role: "status" },
-    el("span", { class: "solo-lectores" }, texto),
+    el("p", { class: "solo-lectores" }, texto),
     ...Array.from({ length: 4 }, () => el("div", { class: "fila-cargando", "aria-hidden": "true" }))));
 }
 

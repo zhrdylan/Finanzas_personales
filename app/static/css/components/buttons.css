@@ -12,7 +12,8 @@
   font-weight: 600;
   font-size: 13px;
   border: 1px solid transparent;
-  transition: all var(--transicion);
+  transition: background-color var(--transicion), border-color var(--transicion),
+    color var(--transicion), transform var(--transicion);
   text-decoration: none;
 }
 .btn svg { width: 16px; height: 16px; }
@@ -102,3 +103,8 @@
 }
 .enlace-accion:hover { color: var(--color-primario-hover); text-decoration: underline; }
 .enlace-accion svg { width: 14px; height: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:active { transform: none; }
+}

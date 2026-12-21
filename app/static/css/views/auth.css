@@ -4,9 +4,10 @@
 
 .auth-fondo {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: var(--espacio-4);
   background:
     radial-gradient(circle at 15% 20%, rgba(0, 83, 206, 0.08), transparent 40%),
     radial-gradient(circle at 85% 80%, rgba(85, 221, 172, 0.1), transparent 40%),
@@ -20,8 +21,8 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 36px 32px;
-  border-radius: 24px;
+  padding: var(--espacio-8);
+  border-radius: var(--radio-panel);
 }
 
 .auth-logo {
@@ -47,6 +48,9 @@
   margin-bottom: 10px;
 }
 
+.auth-panel { width: 100%; min-width: 0; }
+.auth-tarjeta .btn-bloque { min-height: var(--alto-control); }
+
 .auth-tarjeta form {
   width: 100%;
   display: flex;
@@ -64,7 +68,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: var(--espacio-4);
 }
 
 .google-separador {
@@ -73,16 +77,16 @@
   color: var(--color-texto-suave);
 }
 
-/* En tema oscuro, el icono oficial queda solo debajo del separador. */
-[data-theme="dark"] .google-separador {
+/* El separador usa la identidad de Flux en ambos temas. */
+.google-separador {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--color-primario);
 }
-[data-theme="dark"] .google-separador::before,
-[data-theme="dark"] .google-separador::after {
+.google-separador::before,
+.google-separador::after {
   content: "";
   flex: 1;
   height: 1px;
@@ -92,8 +96,9 @@
 
 .auth-fondo { grid-template-columns: minmax(0, 1fr); }
 .auth-tarjeta, .auth-tarjeta form, .google-bloque { min-width: 0; }
-.google-bloque > div {
-  width: 100%; min-width: 0; min-height: 40px;
+.google-montaje {
+  width: 100%; min-width: 0; min-height: var(--alto-control);
+  background: transparent;
   display: flex; justify-content: center; align-items: center;
 }
 /* Google pinta el tema del botón dentro del iframe. Mantener su esquema

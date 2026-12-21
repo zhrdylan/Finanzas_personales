@@ -1,0 +1,78 @@
+name: Verificación de interfaz de Flux
+
+on:
+  pull_request:
+    paths:
+      - "app/static/**"
+      - "app/templates/**"
+      - "tests/browser_*.py"
+      - ".github/workflows/flux-ui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:9.6
+        env:
+          MYSQL_ROOT_PASSWORD: flux-ui-local-root
+          MYSQL_DATABASE: fluxlab
+          MYSQL_USER: fluxlab
+          MYSQL_PASSWORD: flux-ui-local-db
+        ports:
+          - 33619:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: mysql+aiomysql://fluxlab:flux-ui-local-db@127.0.0.1:33619/fluxlab
+      DATABASE_TLS: "false"
+      GOOGLE_CLIENT_ID: ""
+      LOGIN_RATE_LIMIT: 60/minute
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      FLUX_SCREENSHOT_DIR: ui-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar el laboratorio de navegador
+        run: |
+          python -m pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/flux-axe" --ignore-scripts --no-audit axe-core@4.11.1
+          echo "AXE_PATH=$RUNNER_TEMP/flux-axe/node_modules/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - name: Preparar base desechable
+        run: |
+          echo "SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "LAB_PASSWORD=$(openssl rand -hex 18)" >> "$GITHUB_ENV"
+      - name: Migrar y cargar datos sintéticos
+        run: |
+          python -m alembic upgrade head
+          python -c 'import asyncio; from tools.performance.panel import main; asyncio.run(main())'
+      - name: Verificar temas, teclado, modal y accesibilidad
+        run: |
+          mkdir -p "$FLUX_SCREENSHOT_DIR"
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8123 > "$RUNNER_TEMP/flux-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:8123/ -o /dev/null || { cat "$RUNNER_TEMP/flux-api.log"; exit 1; }
+          status=0
+          python tests/browser_theme.py || status=1
+          python tests/browser_accessibility.py || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-flux
+          path: ui-evidence
+          if-no-files-found: ignore

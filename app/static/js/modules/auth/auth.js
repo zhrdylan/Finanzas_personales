@@ -15,10 +15,12 @@ import { instalarOjitos } from "../../utils/clave.js";
 
 /** Marca la pestaña activa y alterna los formularios (y su bloque de Google). */
 function alternarPestana(raiz, esRegistro) {
-  raiz.querySelector("#tab-login").setAttribute("aria-selected", String(!esRegistro));
-  raiz.querySelector("#tab-registro").setAttribute("aria-selected", String(esRegistro));
-  raiz.querySelector("#form-login").hidden = esRegistro;
-  raiz.querySelector("#form-registro").hidden = !esRegistro;
+  for (const pestana of raiz.querySelectorAll('[role="tab"]')) {
+    const activa = (pestana.id === "tab-registro") === esRegistro;
+    pestana.setAttribute("aria-selected", String(activa));
+    pestana.tabIndex = activa ? 0 : -1;
+    raiz.querySelector(`#${pestana.getAttribute("aria-controls")}`).hidden = !activa;
+  }
   // Cada bloque de Google acompaña a su formulario (solo uno visible a la vez).
   // Antes de que GIS termine de cargar, ambos quedan ocultos.
   const googleListo = raiz.dataset.googleListo === "1";
@@ -84,7 +86,7 @@ async function inicializarGoogle(raiz, signal) {
         return;
       }
       try {
-        const data = await api.loginGoogle(respuesta.credential, !raiz.querySelector("#form-login").hidden && raiz.querySelector("#recordarme").checked);
+        const data = await api.loginGoogle(respuesta.credential, !raiz.querySelector("#panel-login").hidden && raiz.querySelector("#recordarme").checked);
         toast(`¡Bienvenido, ${data.usuario.nombre_completo}!`, "exito");
         navegar("/panel");
       } catch (error) {
@@ -97,12 +99,12 @@ async function inicializarGoogle(raiz, signal) {
   // Medir el espacio disponible al mostrar cada pestaña y al redimensionar.
   raiz.dataset.googleListo = "1";
   alternarPestana(raiz, raiz.querySelector("#tab-registro").getAttribute("aria-selected") === "true");
-  const botones = raiz.querySelectorAll(".google-bloque > div");
+  const botones = raiz.querySelectorAll(".google-montaje");
   function renderizarBoton(target) {
     const ancho = Math.min(400, Math.floor(target.clientWidth));
     const oscuro = document.documentElement.dataset.theme === "dark";
     const theme = oscuro ? "filled_blue" : "outline";
-    const compacto = oscuro || ancho < 260;
+    const compacto = ancho < 260;
     const estilo = `${theme}:${compacto ? "icono" : ancho}`;
     if (!ancho || target.dataset.estilo === estilo) return;
     target.replaceChildren();
@@ -110,7 +112,7 @@ async function inicializarGoogle(raiz, signal) {
       window.google.accounts.id.renderButton(target, {
         theme, size: "large",
         ...(compacto ? { type: "icon", shape: "circle" } : {
-          shape: "rectangular", width: String(ancho),
+          type: "standard", shape: "rectangular", width: String(ancho),
         }),
       });
       target.dataset.estilo = estilo;
@@ -135,6 +137,15 @@ export function montarAuth(raiz, esRegistro = false, signal = new AbortControlle
   const tabRegistro = raiz.querySelector("#tab-registro");
   tabLogin.addEventListener("click", () => alternarPestana(raiz, false));
   tabRegistro.addEventListener("click", () => alternarPestana(raiz, true));
+  tabLogin.parentElement.addEventListener("keydown", (evento) => {
+    const { key, target } = evento;
+    if (target !== tabLogin && target !== tabRegistro) return;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
+    evento.preventDefault();
+    const registro = key === "End" || (key !== "Home" && target === tabLogin);
+    alternarPestana(raiz, registro);
+    (registro ? tabRegistro : tabLogin).focus();
+  });
   alternarPestana(raiz, esRegistro);
   instalarOjitos(raiz);
 
