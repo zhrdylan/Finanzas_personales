@@ -24,7 +24,9 @@ def run(browser):
     def scan(view):
         page.wait_for_load_state("networkidle")
         for mode in ("dark", "light"):
-            page.locator("flux-tema select").first.select_option(mode)
+            control = page.locator("flux-tema").first
+            control.locator(".tema-disparador").click()
+            control.locator(f"[data-modo={mode}]").click()
             page.wait_for_function(
                 "mode => document.documentElement.dataset.theme === mode", arg=mode
             )
