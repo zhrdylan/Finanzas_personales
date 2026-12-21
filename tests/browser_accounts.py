@@ -34,7 +34,8 @@ def run(browser):
         expect(page.locator("#kpi-balance")).not_to_have_text("—")
 
     page.goto(BASE)
-    page.select_option("flux-tema select", "dark")
+    page.locator("flux-tema .tema-disparador").click()
+    page.locator("flux-tema [data-modo=dark]").click()
     enter("fluxlab", os.environ["LAB_PASSWORD"])
     expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
     page.click("#btn-menu")
