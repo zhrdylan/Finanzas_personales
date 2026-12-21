@@ -75,6 +75,47 @@ export function montarPanel(main, vista) {
 
   const kpis = main.querySelector("#kpis");
   const errorPanel = main.querySelector("#error-panel");
+  const errorAnalitica = el("div", { id: "error-analitica" });
+  let monedaAnalizada = null;
+
+  async function cargarAnalitica(moneda) {
+    monedaAnalizada = moneda;
+    errorAnalitica.remove();
+    contenedores.banner.hidden = true;
+    contenedores.prediccion.textContent = "…";
+    main.querySelector("#kpi-prediccion").title = "";
+    try {
+      const panel = await api.panel.analitica(moneda, vista);
+      if (vista.aborted || monedaAnalizada !== moneda) return;
+      if (panel.prediccion.disponible) {
+        contenedores.prediccion.textContent = dinero(panel.prediccion.valor_predicho, moneda);
+      } else {
+        contenedores.prediccion.textContent = "—";
+        main.querySelector("#kpi-prediccion").title = panel.prediccion.mensaje || "";
+      }
+
+      /* ------------------------ Banner de anomalías ---------------------- */
+      const anomalias = panel.anomalias;
+      if (anomalias.disponible && anomalias.items?.length) {
+        contenedores.banner.hidden = false;
+        const primera = anomalias.items[0];
+        contenedores.bannerMensaje.textContent = primera
+          ? `${primera.tipo === "gasto" ? "Gasto" : "Ingreso"} atípico en ${primera.categoria}` +
+            ` (${dinero(primera.monto, moneda)}; puntuación ${primera.puntuacion.toFixed(2)})`
+          : anomalias.mensaje || "";
+      } else {
+        contenedores.banner.hidden = true;
+      }
+    } catch {
+      if (vista.aborted || monedaAnalizada !== moneda) return;
+      contenedores.prediccion.textContent = "—";
+      kpis.after(errorAnalitica);
+      estadoError(errorAnalitica, "No se pudieron cargar la predicción y las anomalías.",
+        el("button", { class: "btn btn-secundario", type: "button",
+          onclick: () => cargarAnalitica(moneda) }, "Reintentar"));
+    }
+  }
+
   let consulta;
   vista.addEventListener("abort", () => consulta?.abort(), { once: true });
   async function cargar(mes) {
@@ -84,19 +125,18 @@ export function montarPanel(main, vista) {
     const signal = consulta.signal;
     kpis.setAttribute("aria-busy", "true");
     errorPanel.replaceChildren();
-    contenedores.banner.hidden = true;
     contenedores.ahorro.hidden = true;
     graficoDona?.destroy();
     graficoLinea?.destroy();
     graficoDona = graficoLinea = null;
     contenedores.donaLeyenda.replaceChildren();
     main.querySelector(".estado-vacio-dona")?.remove();
-    for (const key of ["ingresos", "gastos", "balance", "prediccion"]) {
+    for (const key of ["ingresos", "gastos", "balance"]) {
       contenedores[key].textContent = "—";
     }
     const chart = cargarChart().then(() => true, () => false);
     try {
-      const panel = await api.panel.completo(mes, undefined, signal);
+      const panel = await api.panel.base(mes, signal);
       if (signal.aborted) return;
       kpis.setAttribute("aria-busy", "false");
       // Totales ya convertidos por el backend; la moneda la indica la respuesta.
@@ -117,25 +157,8 @@ export function montarPanel(main, vista) {
         contenedores.ahorro.hidden = true;
       }
 
-      if (panel.prediccion.disponible) {
-        contenedores.prediccion.textContent = dinero(panel.prediccion.valor_predicho, moneda);
-      } else {
-        contenedores.prediccion.textContent = "—";
-        main.querySelector("#kpi-prediccion").title = panel.prediccion.mensaje || "";
-      }
-
-      /* ------------------------ Banner de anomalías ---------------------- */
-      const anomalias = panel.anomalias;
-      if (anomalias.disponible && anomalias.items?.length) {
-        contenedores.banner.hidden = false;
-        const primera = anomalias.items[0];
-        contenedores.bannerMensaje.textContent = primera
-          ? `${primera.tipo === "gasto" ? "Gasto" : "Ingreso"} atípico en ${primera.categoria}` +
-            ` (${dinero(primera.monto, moneda)}; puntuación ${primera.puntuacion.toFixed(2)})`
-          : anomalias.mensaje || "";
-      } else {
-        contenedores.banner.hidden = true;
-      }
+      // La predicción usa el historial completo y no depende del mes seleccionado.
+      if (monedaAnalizada !== moneda) cargarAnalitica(moneda);
 
       /* ------------------------------ Gráficos ---------------------------- */
       const listo = await chart;

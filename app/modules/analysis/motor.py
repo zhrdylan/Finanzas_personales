@@ -10,10 +10,6 @@ import calendar
 from datetime import date
 from decimal import Decimal
 
-import pandas as pd
-from sklearn.ensemble import IsolationForest
-from sklearn.linear_model import LinearRegression
-
 from app.modules.analysis.schemas import AnomaliaOut, AnomaliasOut, PrediccionOut
 
 # ----------------------------- Parámetros --------------------------------- #
@@ -106,6 +102,8 @@ def calcular_prediccion(filas: list[tuple[date, Decimal]]) -> PrediccionOut:
             mensaje="Aún no tienes gastos registrados para entrenar el modelo.",
         )
 
+    import pandas as pd
+
     df = pd.DataFrame(filas, columns=["fecha", "monto"])
     df["monto"] = df["monto"].astype(float)
     df["mes"] = pd.to_datetime(df["fecha"]).dt.strftime("%Y-%m")
@@ -127,6 +125,8 @@ def calcular_prediccion(filas: list[tuple[date, Decimal]]) -> PrediccionOut:
 
     x = [[i] for i in range(n)]  # meses como variable independiente
     y = serie.to_numpy()  # total gastado por mes
+
+    from sklearn.linear_model import LinearRegression
 
     modelo = LinearRegression().fit(x, y)
     valor = max(0.0, round(float(modelo.predict([[n]])[0]), 2))
@@ -187,6 +187,8 @@ def calcular_anomalias(
             ),
         )
 
+    import pandas as pd
+
     df = pd.DataFrame(
         {
             "tipo": [m["tipo"] for m in movimientos],
@@ -210,6 +212,8 @@ def calcular_anomalias(
         if len(sub) >= MIN_MUESTRAS_IF:
             # ---- IsolationForest (aprendizaje no supervisado) ----
             metodos.add("IsolationForest")
+            from sklearn.ensemble import IsolationForest
+
             modelo = IsolationForest(contamination=CONTAMINACION_IF, random_state=42)
             etiquetas = modelo.fit_predict(sub[["monto"]])
             # decision_function: mayor = más normal => se niega para que

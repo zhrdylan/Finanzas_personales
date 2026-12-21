@@ -11,8 +11,7 @@ import calendar
 from datetime import date
 from decimal import Decimal
 
-import pandas as pd
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.analysis import service as analysis
@@ -20,6 +19,7 @@ from app.modules.categories.models import Category
 from app.modules.dashboard.schemas import (
     CategoriaGastoOut,
     EvolucionOut,
+    PanelBaseOut,
     PanelCompletoOut,
     ResumenOut,
 )
@@ -42,44 +42,37 @@ def _restar_meses(base: date, n: int) -> date:
     return date(total // 12, total % 12 + 1, 1)
 
 
-def _a_decimal(valor: float) -> Decimal:
-    """Convierte un float de Pandas a Decimal legible (2 decimales)."""
-    return Decimal(str(round(float(valor), 2)))
+async def _leer(
+    db: AsyncSession,
+    usuario_id: int,
+    moneda: str,
+    rangos: list[tuple[date, date]],
+    *,
+    categorias: bool = False,
+    solo_gastos: bool = False,
+):
+    """Lee solo el mes elegido y/o la ventana del gráfico, sin duplicar sus intersecciones."""
+    consulta = select(Transaction.fecha, Transaction.tipo, Transaction.monto, Transaction.moneda)
+    if categorias:
+        consulta = consulta.add_columns(
+            Transaction.categoria_id, Category.nombre, Category.color
+        ).join(Category, Category.id == Transaction.categoria_id)
+    if solo_gastos:
+        consulta = consulta.where(Transaction.tipo == "gasto")
+    consulta = consulta.where(
+        Transaction.usuario_id == usuario_id,
+        or_(*(Transaction.fecha.between(inicio, fin) for inicio, fin in rangos)),
+    )
+    filas = list(await db.execute(consulta))
+    conversiones = await tasas.convertir_lote(db, filas, moneda)
+    return [(fila, c.monto_convertido) for fila, c in zip(filas, conversiones, strict=True)]
 
 
-async def _convertir(
-    db: AsyncSession, monto: Decimal, moneda_origen: str, moneda: str, fecha: date
-) -> Decimal:
-    """Convierte un importe a la moneda de visualización (Decimal)."""
-    if (moneda_origen or "COP").upper() == moneda:
-        return Decimal(str(monto))
-    conversion = await tasas.convert(db, Decimal(str(monto)), moneda_origen, moneda, fecha)
-    return conversion.monto_convertido
-
-
-async def resumen_mensual(
-    db: AsyncSession, usuario_id: int, anio: int, mes: int, moneda: str = "COP"
-) -> ResumenOut:
-    """Totales del mes en la moneda indicada (conversión por movimiento)."""
-    inicio, fin = _rango_mes(anio, mes)
-
-    filas = (
-        await db.execute(
-            select(Transaction.tipo, Transaction.monto, Transaction.moneda, Transaction.fecha)
-            .where(
-                Transaction.usuario_id == usuario_id,
-                Transaction.fecha >= inicio,
-                Transaction.fecha <= fin,
-            )
-            .order_by(Transaction.fecha)
-        )
-    ).all()
-
+def _resumen(filas, anio: int, mes: int, moneda: str) -> ResumenOut:
     ingresos = Decimal("0")
     gastos = Decimal("0")
-    for tipo, monto, moneda_origen, fecha in filas:
-        valor = await _convertir(db, monto, moneda_origen, moneda, fecha)
-        if tipo == "ingreso":
+    for fila, valor in filas:
+        if fila.tipo == "ingreso":
             ingresos += valor
         else:
             gastos += valor
@@ -94,37 +87,13 @@ async def resumen_mensual(
     )
 
 
-async def gastos_por_categoria(
-    db: AsyncSession, usuario_id: int, anio: int, mes: int, moneda: str = "COP"
-) -> list[CategoriaGastoOut]:
-    """Gastos del mes agrupados por categoría, en la moneda indicada."""
-    inicio, fin = _rango_mes(anio, mes)
-
-    filas = (
-        await db.execute(
-            select(
-                Category.id,
-                Category.nombre,
-                Category.color,
-                Transaction.monto,
-                Transaction.moneda,
-                Transaction.fecha,
-            )
-            .join(Transaction, Transaction.categoria_id == Category.id)
-            .where(
-                Transaction.usuario_id == usuario_id,
-                Transaction.tipo == "gasto",
-                Transaction.fecha >= inicio,
-                Transaction.fecha <= fin,
-            )
-        )
-    ).all()
-
+def _categorias(filas) -> list[CategoriaGastoOut]:
     agregados: dict[int, dict] = {}
-    for categoria_id, nombre, color, monto, moneda_origen, fecha in filas:
-        valor = await _convertir(db, monto, moneda_origen, moneda, fecha)
+    for fila, valor in filas:
+        if fila.tipo != "gasto":
+            continue
         actual = agregados.setdefault(
-            categoria_id, {"nombre": nombre, "color": color, "total": Decimal("0")}
+            fila.categoria_id, {"nombre": fila.nombre, "color": fila.color, "total": Decimal("0")}
         )
         actual["total"] += valor
 
@@ -145,45 +114,60 @@ async def gastos_por_categoria(
     return resultado
 
 
-async def evolucion_mensual(db: AsyncSession, usuario_id: int, moneda: str = "COP") -> EvolucionOut:
-    """Serie de los últimos 6 meses en la moneda indicada (Pandas)."""
-    hoy = date.today()
-    meses_claves = [
-        _restar_meses(hoy, i).strftime("%Y-%m") for i in range(MESES_EVOLUCION - 1, -1, -1)
-    ]
-    inicio = _restar_meses(hoy, MESES_EVOLUCION - 1)
+def _ventana(hoy: date) -> tuple[date, date]:
+    return _restar_meses(hoy, MESES_EVOLUCION - 1), _rango_mes(hoy.year, hoy.month)[1]
 
-    filas = (
-        await db.execute(
-            select(
-                Transaction.fecha, Transaction.tipo, Transaction.monto, Transaction.moneda
-            ).where(
-                Transaction.usuario_id == usuario_id,
-                Transaction.fecha >= inicio,
-            )
-        )
-    ).all()
 
-    if not filas:
-        ceros = [Decimal("0")] * MESES_EVOLUCION
-        return EvolucionOut(meses=meses_claves, ingresos=ceros, gastos=ceros)
-
-    convertidas = []
-    for fecha, tipo, monto, moneda_origen in filas:
-        valor = await _convertir(db, monto, moneda_origen, moneda, fecha)
-        convertidas.append((fecha, tipo, valor))
-
-    df = pd.DataFrame(convertidas, columns=["fecha", "tipo", "monto"])
-    df["monto"] = df["monto"].astype(float)
-    df["mes"] = pd.to_datetime(df["fecha"]).dt.strftime("%Y-%m")
-
-    serie_ingresos = df[df["tipo"] == "ingreso"].groupby("mes")["monto"].sum()
-    serie_gastos = df[df["tipo"] == "gasto"].groupby("mes")["monto"].sum()
-
+def _evolucion(filas, hoy: date) -> EvolucionOut:
+    meses = [_restar_meses(hoy, i) for i in reversed(range(MESES_EVOLUCION))]
+    ingresos = dict.fromkeys(meses, Decimal("0"))
+    gastos = dict.fromkeys(meses, Decimal("0"))
+    for fila, valor in filas:
+        mes = fila.fecha.replace(day=1)
+        serie = ingresos if fila.tipo == "ingreso" else gastos
+        if mes in serie:
+            serie[mes] += valor
     return EvolucionOut(
-        meses=meses_claves,
-        ingresos=[_a_decimal(serie_ingresos.get(m, 0.0)) for m in meses_claves],
-        gastos=[_a_decimal(serie_gastos.get(m, 0.0)) for m in meses_claves],
+        meses=[m.strftime("%Y-%m") for m in meses],
+        ingresos=list(ingresos.values()),
+        gastos=list(gastos.values()),
+    )
+
+
+async def resumen_mensual(
+    db: AsyncSession, usuario_id: int, anio: int, mes: int, moneda: str = "COP"
+) -> ResumenOut:
+    filas = await _leer(db, usuario_id, moneda, [_rango_mes(anio, mes)])
+    return _resumen(filas, anio, mes, moneda)
+
+
+async def gastos_por_categoria(
+    db: AsyncSession, usuario_id: int, anio: int, mes: int, moneda: str = "COP"
+) -> list[CategoriaGastoOut]:
+    filas = await _leer(
+        db, usuario_id, moneda, [_rango_mes(anio, mes)], categorias=True, solo_gastos=True
+    )
+    return _categorias(filas)
+
+
+async def evolucion_mensual(db: AsyncSession, usuario_id: int, moneda: str = "COP") -> EvolucionOut:
+    hoy = date.today()
+    filas = await _leer(db, usuario_id, moneda, [_ventana(hoy)])
+    return _evolucion(filas, hoy)
+
+
+async def panel_base(
+    db: AsyncSession, usuario_id: int, anio: int, mes: int, moneda: str = "COP"
+) -> PanelBaseOut:
+    hoy = date.today()
+    inicio, fin = _rango_mes(anio, mes)
+    filas = await _leer(db, usuario_id, moneda, [(inicio, fin), _ventana(hoy)], categorias=True)
+    del_mes = [(fila, valor) for fila, valor in filas if inicio <= fila.fecha <= fin]
+    return PanelBaseOut(
+        resumen=_resumen(del_mes, anio, mes, moneda),
+        gastos_por_categoria=_categorias(del_mes),
+        evolucion=_evolucion(filas, hoy),
+        moneda=moneda,
     )
 
 
@@ -191,15 +175,12 @@ async def panel_completo(
     db: AsyncSession, usuario_id: int, anio: int, mes: int, moneda: str = "COP"
 ) -> PanelCompletoOut:
     """Agrupa los datos del panel en una sola respuesta (datos reales)."""
-    resumen = await resumen_mensual(db, usuario_id, anio, mes, moneda)
-    dona = await gastos_por_categoria(db, usuario_id, anio, mes, moneda)
-    evolucion = await evolucion_mensual(db, usuario_id, moneda)
-    prediccion = await analysis.predecir_gasto(db, usuario_id, moneda)
-    anomalias = await analysis.detectar_anomalias(db, usuario_id, moneda)
+    base = await panel_base(db, usuario_id, anio, mes, moneda)
+    prediccion, anomalias = await analysis.analizar(db, usuario_id, moneda)
     return PanelCompletoOut(
-        resumen=resumen,
-        gastos_por_categoria=dona,
-        evolucion=evolucion,
+        resumen=base.resumen,
+        gastos_por_categoria=base.gastos_por_categoria,
+        evolucion=base.evolucion,
         prediccion=prediccion,
         anomalias=anomalias,
         moneda=moneda,

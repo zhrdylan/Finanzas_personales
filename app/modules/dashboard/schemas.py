@@ -14,6 +14,8 @@ __all__ = [
     "EvolucionOut",
     "PrediccionOut",
     "AnomaliasOut",
+    "PanelBaseOut",
+    "AnaliticaOut",
     "PanelCompletoOut",
 ]
 
@@ -47,16 +49,19 @@ class EvolucionOut(BaseModel):
     gastos: list[Decimal]
 
 
-class PanelCompletoOut(BaseModel):
-    """Vista combinada del panel: resumen + evolución + predicción + anomalías.
-
-    Reduce el número de peticiones del frontend sin sacrificar los
-    endpoints individuales (que siguen disponibles).
-    """
+class PanelBaseOut(BaseModel):
+    """Totales y gráficos independientes del análisis estadístico."""
 
     resumen: ResumenOut
     gastos_por_categoria: list[CategoriaGastoOut]
     evolucion: EvolucionOut
+    moneda: Moneda = "COP"
+
+
+class AnaliticaOut(BaseModel):
     prediccion: PrediccionOut
     anomalias: AnomaliasOut
-    moneda: Moneda = "COP"
+
+
+class PanelCompletoOut(PanelBaseOut, AnaliticaOut):
+    """Contrato combinado para clientes anteriores."""

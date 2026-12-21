@@ -65,3 +65,22 @@ async def guardar(
     db.add(tasa)
     await db.flush()
     return tasa
+
+
+async def obtener_lote(
+    db: AsyncSession, base: str, quote: str, fechas: set[date]
+) -> list[ExchangeRate]:
+    """Busca fechas exactas del par sin crear un IN ilimitado."""
+    dias = sorted(fechas)
+    tasas = []
+    for i in range(0, len(dias), 500):
+        tasas.extend(
+            await db.scalars(
+                select(ExchangeRate).where(
+                    ExchangeRate.base_currency == base,
+                    ExchangeRate.quote_currency == quote,
+                    ExchangeRate.rate_date.in_(dias[i : i + 500]),
+                )
+            )
+        )
+    return tasas

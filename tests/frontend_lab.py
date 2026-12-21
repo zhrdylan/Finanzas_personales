@@ -20,12 +20,24 @@ def check(browser):
     page.fill("#login-usuario", "fluxlab")
     page.fill("#login-password", os.environ["LAB_PASSWORD"])
     paused = []
-    page.route("**/panel/completo?*", lambda route: paused.append(route))
+    page.route("**/panel/base?*", lambda route: paused.append(route))
     page.click("#form-login button[type=submit]")
     expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
     assert len(paused) == 1
+    analisis = []
+    page.route("**/panel/analitica?*", lambda route: analisis.append(route))
     paused.pop().continue_()
     page.wait_for_function("window.Chart && !!Chart.getChart('grafico-linea')")
+    expect(page.locator("#kpi-balance")).not_to_have_text("—")
+    assert len(analisis) == 1
+    analisis.pop().fulfill(status=503, json={"detail": "Prueba"})
+    expect(page.locator("#error-analitica button")).to_be_visible()
+    expect(page.locator("#kpi-balance")).not_to_have_text("—")
+    page.unroute("**/panel/analitica?*")
+    page.click("#error-analitica button")
+    page.wait_for_function(
+        "document.querySelector('#kpi-prediccion-valor').textContent.match(/[0-9]/)"
+    )
     page.evaluate("location.hash='/analisis'")
     page.wait_for_function("!!Chart.getChart('grafico-ahorro')")
     assert sum("chart.umd" in u for u in urls) == 1
@@ -40,14 +52,14 @@ def check(browser):
     assert len(paused) == 1
     paused.pop().abort()
     page.wait_for_load_state("networkidle")
-    page.unroute("**/panel/completo?*")
+    page.unroute("**/panel/base?*")
     page.route(
-        "**/panel/completo?*", lambda route: route.fulfill(status=503, json={"detail": "Prueba"})
+        "**/panel/base?*", lambda route: route.fulfill(status=503, json={"detail": "Prueba"})
     )
     page.evaluate("location.hash='/panel'")
     expect(page.locator("#error-panel button")).to_be_visible()
     expect(page.locator("#recientes-contenido tbody tr")).to_have_count(5)
-    page.unroute("**/panel/completo?*")
+    page.unroute("**/panel/base?*")
     page.click("#error-panel button")
     page.wait_for_function("!!Chart.getChart('grafico-linea')")
     assert not errors, errors

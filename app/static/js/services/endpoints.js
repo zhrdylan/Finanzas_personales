@@ -54,6 +54,8 @@ export const api = {
 
   /* Panel y análisis (moneda opcional: por defecto la preferencia) */
   panel: {
+    base: (mes, signal) => peticion("/panel/base", { signal, params: { mes } }),
+    analitica: (moneda, signal) => peticion("/panel/analitica", { signal, params: { moneda } }),
     completo: (mes, moneda, signal) => peticion("/panel/completo", { signal, params: { mes, moneda } }),
     resumen: (mes, moneda) => peticion("/panel/resumen", { params: { mes, moneda } }),
     gastosPorCategoria: (mes, moneda) => peticion("/panel/gastos-por-categoria", { params: { mes, moneda } }),

@@ -5,6 +5,7 @@ Los filtros son los mismos del listado de movimientos; la moneda de
 visualización usa la preferencia del usuario si no se indica.
 """
 
+import asyncio
 from datetime import date
 
 from fastapi import APIRouter, Query
@@ -14,13 +15,24 @@ from app.core.deps import DB
 from app.modules.auth.dependencies import UsuarioActual
 from app.modules.categories.schemas import TipoMovimiento
 from app.modules.exports import service
-from app.modules.exports.csv_generator import generar_csv
-from app.modules.exports.pdf_generator import generar_pdf
+from app.modules.exports.schemas import ReporteExportacion
 from app.modules.transactions.schemas import MetodoPago
 from app.modules.users import service as usuarios
 from app.shared.moneda import Moneda
 
 router = APIRouter(prefix="/exports", tags=["exportación"])
+
+
+def _pdf(reporte: ReporteExportacion) -> bytes:
+    from app.modules.exports.pdf_generator import generar_pdf
+
+    return generar_pdf(reporte)
+
+
+def _csv(reporte: ReporteExportacion) -> bytes:
+    from app.modules.exports.csv_generator import generar_csv
+
+    return generar_csv(reporte)
 
 
 async def _reporte(
@@ -87,7 +99,7 @@ async def exportar_csv(
         q,
         visualizacion,
     )
-    contenido = generar_csv(reporte)
+    contenido = await asyncio.to_thread(_csv, reporte)
     return StreamingResponse(
         iter([contenido]),
         media_type="text/csv; charset=utf-8",
@@ -124,7 +136,7 @@ async def exportar_pdf(
         q,
         visualizacion,
     )
-    contenido = generar_pdf(reporte)
+    contenido = await asyncio.to_thread(_pdf, reporte)
     return StreamingResponse(
         iter([contenido]),
         media_type="application/pdf",

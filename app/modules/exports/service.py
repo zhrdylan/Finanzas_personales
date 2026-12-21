@@ -1,7 +1,7 @@
 """Servicio del módulo exports: arma el reporte y delega la serialización.
 
 Flujo: TransactionsRepository (mismos filtros del listado) →
-ExchangeRateService.convert por fila (tasa histórica) → generadores
+conversión por lote (tasa histórica) → generadores
 (Pandas para CSV, ReportLab para PDF). Sin duplicar lógica de conversión
 ni de filtros; sin secretos ni datos de otros usuarios (todo filtrado por
 el ``usuario_id`` del JWT).
@@ -50,8 +50,8 @@ async def construir_reporte(
     filas: list[FilaExportacion] = []
     ingresos = Decimal("0")
     gastos = Decimal("0")
-    for m in movimientos:
-        conversion = await tasas.convert(db, m.monto, m.moneda, moneda_visualizacion, m.fecha)
+    conversiones = await tasas.convertir_lote(db, movimientos, moneda_visualizacion)
+    for m, conversion in zip(movimientos, conversiones, strict=True):
         filas.append(
             FilaExportacion(
                 fecha=m.fecha,

@@ -33,6 +33,8 @@ tests/*
 !tests/test_sessions.py
 !tests/browser_sessions.py
 !tests/frontend_lab.py
+!tests/test_backend.py
+!tests/backend_lab.py
 
 
 # Logs

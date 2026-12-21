@@ -50,10 +50,9 @@ export async function montarAnalisis(main, signal) {
 
   try {
     const moneda = monedaActual();
-    const [prediccion, evolucion, anomalias] = await Promise.all([
-      api.panel.prediccion(moneda, signal),
+    const [{ prediccion, anomalias }, evolucion] = await Promise.all([
+      api.panel.analitica(moneda, signal),
       api.panel.evolucion(moneda, signal),
-      api.panel.anomalias(signal),
       cargarChart(),
     ]);
 
