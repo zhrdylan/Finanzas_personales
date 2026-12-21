@@ -95,7 +95,7 @@ def run(browser):
         page.evaluate("Chart.getChart('grafico-dona').data.datasets[0].borderColor.toLowerCase()")
         == "#151f32"
     )
-    for width in (320, 390, 768, 1024, 1350):
+    for width in (320, 360, 390, 430, 768, 1024, 1366, 1920):
         page.set_viewport_size({"width": width, "height": 844})
         assert page.evaluate("""() => {
           const rect = s => document.querySelector(s).getBoundingClientRect();
