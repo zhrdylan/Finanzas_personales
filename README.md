@@ -58,7 +58,7 @@ Detalles completos en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ```
 finanzas-personales/
-├── alembic/                      # Migraciones (0001–0004: base, metas, notas, tasas+monedas)
+├── alembic/                      # Migraciones (0001–0006: incluye Google y sesiones)
 │   └── versions/
 ├── app/
 │   ├── core/                     # config, database (engine async), security (bcrypt+JWT), deps, rate_limit
@@ -177,9 +177,10 @@ alembic upgrade head
 ```
 
 Esto crea las tablas `usuarios`, `refresh_tokens`, `categorias`, `movimientos`,
-`metas`, `preferencias_usuario` y `exchange_rates` (migraciones `0001`–`0004`:
-base, metas, notas y tasas+monedas). Compruébalo en
-phpMyAdmin si quieres.
+`metas`, `preferencias_usuario` y `exchange_rates` (migraciones `0001`–`0006`).
+La revisión `0006` cierra las sesiones anteriores. Antes del despliegue revisa
+la [guía de sesiones](docs/sesiones.md) y cambia a 10 cualquier valor anterior
+de 30 en `ACCESS_TOKEN_EXPIRE_MINUTES` del entorno.
 
 ### 5.7 Iniciar el backend
 
@@ -210,9 +211,10 @@ de CSS/JS solo requieren refrescar el navegador.
 - **Inicio con Google** (opcional, `GOOGLE_CLIENT_ID`): botón GIS que verifica
   el ID token en el backend; crea la cuenta o vincula por correo verificado y
   emite los mismos tokens (con rotación y logout intactos).
-- JWT con **access token** (30 min) + **refresh token** (7 días) con
-  **rotación de un solo uso** y revocación (logout y logout de todos los
-  dispositivos). En la BD solo se guarda el **hash SHA-256** del refresh token.
+- JWT de acceso de 10 minutos en memoria. La renovación utiliza una cookie
+  HttpOnly rotativa y una sesión revocable en MySQL. Configuración por defecto
+  de 15 minutos de inactividad, aviso previo de 60 segundos y límite absoluto
+  de 8 horas o 7 días con **Recordarme**. [Contrato y pruebas](docs/sesiones.md).
 - Rate limiting del login (5 intentos/minuto por IP, configurable).
 - Todos los recursos comprueban la pertenencia al usuario autenticado en el
   **backend** (prevención de IDOR: pedir `/movimientos/123` de otro usuario
@@ -358,8 +360,10 @@ Documentadas en `.env.example`. Resumen:
 | `DATABASE_URL`                | Sí          | `mysql+aiomysql://usuario:clave@host:3306/bd`.       |
 | `GOOGLE_CLIENT_ID`            | No          | Client ID de Google (vacío = botón apagado).         |
 | `ALGORITHM`                   | No          | Algoritmo JWT (por defecto `HS256`).                 |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | No          | Vida del access token (30).                          |
-| `REFRESH_TOKEN_EXPIRE_DAYS`   | No          | Vida del refresh token (7).                          |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | No          | Vida del access token (10).                          |
+| `SESSION_IDLE_MINUTES`        | No          | Inactividad máxima en minutos (15).                  |
+| `SESSION_MAX_HOURS`           | No          | Límite de la sesión ordinaria en horas (8).          |
+| `REFRESH_TOKEN_EXPIRE_DAYS`   | No          | Límite con Recordarme, en días (7).                          |
 | `CORS_ORIGINS`                | No          | Orígenes permitidos separados por coma.              |
 | `LOGIN_RATE_LIMIT`            | No          | P. ej. `5/minute`.                                   |
 | `EXCHANGE_BASE_URL`           | No          | API Frankfurter v2 (`https://api.frankfurter.dev/v2`). |
@@ -384,7 +388,7 @@ credenciales de MySQL no aparecen hardcodeadas en el código.
 - **Sin exportación de respaldos JSON** ni **cuentas de demostración**: se
   eliminaron por decisión de producto; el seed con credenciales embebidas
   también fue retirado.
-- Migraciones **incrementales y no destructivas**: `0002` solo añade tablas
+- Migraciones **incrementales**: `0002` solo añade tablas
   nuevas (`metas`, `preferencias_usuario`); `0003` añade `movimientos.notas`;
   `0004` crea `exchange_rates` y añade `moneda` (default `COP`) a
   `movimientos` y `metas`, sin tocar el esquema existente.

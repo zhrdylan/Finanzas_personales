@@ -5,22 +5,20 @@
  */
 
 import peticion, { descargarArchivo } from "../core/api.js";
+import { iniciarSesion } from "../core/sesion.js";
 
 export const api = {
   /* Autenticación */
   registro: (datos) => peticion("/auth/registro", { metodo: "POST", cuerpo: datos, autenticado: false }),
-  login: (usuario, password) => peticion("/auth/login", {
+  login: (usuario, password, recordarme) => iniciarSesion(() => peticion("/auth/login", {
     metodo: "POST", autenticado: false,
-    cuerpo: new URLSearchParams({ username: usuario, password }),
-  }),
-  logout: (refreshToken) => peticion("/auth/logout", {
-    metodo: "POST", cuerpo: { refresh_token: refreshToken },
-  }),
+    cuerpo: new URLSearchParams({ username: usuario, password, recordarme }),
+  })),
   logoutTodos: () => peticion("/auth/logout-todos", { metodo: "POST" }),
   googleConfig: () => peticion("/auth/google/config", { autenticado: false }),
-  loginGoogle: (idToken) => peticion("/auth/google", {
-    metodo: "POST", autenticado: false, cuerpo: { id_token: idToken },
-  }),
+  loginGoogle: (idToken, recordarme) => iniciarSesion(() => peticion("/auth/google", {
+    metodo: "POST", autenticado: false, cuerpo: { id_token: idToken, recordarme },
+  })),
 
   /* Usuarios */
   miPerfil: () => peticion("/usuarios/me"),

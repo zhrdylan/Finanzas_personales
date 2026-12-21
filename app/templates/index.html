@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/static/css/components/modals.css?v=2.1">
   <link rel="stylesheet" href="/static/css/components/drawer.css?v=2.2">
   <link rel="stylesheet" href="/static/css/components/toast.css?v=2.1">
-  <link rel="stylesheet" href="/static/css/views/auth.css?v=2.1">
+  <link rel="stylesheet" href="/static/css/views/auth.css?v=2.2">
   <link rel="stylesheet" href="/static/css/views/panel.css?v=2.1">
   <link rel="stylesheet" href="/static/css/views/movimientos.css?v=2.0">
   <link rel="stylesheet" href="/static/css/views/categorias.css?v=2.1">
@@ -67,6 +67,10 @@
             <input id="login-password" name="password" type="password"
                    autocomplete="current-password" required placeholder="Tu contraseña">
             <p class="campo-error" id="err-login-password" role="alert" hidden></p>
+          </div>
+          <div class="recordar-sesion">
+            <label><input id="recordarme" type="checkbox" aria-describedby="recordarme-ayuda"> Recordarme en este dispositivo</label>
+            <small id="recordarme-ayuda">Hasta 7 días. La sesión se cierra tras 15 minutos de inactividad.</small>
           </div>
           <p class="alerta alerta-error" id="login-alerta" role="alert" hidden></p>
           <button type="submit" class="btn btn-primario btn-bloque">Ingresar a Flux</button>
@@ -608,7 +612,21 @@
   </template>
 
   <!-- Chart.js se sirve localmente (sin CDN): funciona sin internet -->
+  <dialog id="aviso-sesion" class="modal-dialog" aria-labelledby="titulo-sesion" aria-describedby="motivo-sesion">
+    <div class="modal">
+      <div class="modal-cabecera"><h2 id="titulo-sesion">Tu sesión está por expirar</h2></div>
+      <div class="modal-cuerpo">
+        <p id="motivo-sesion"></p>
+        <strong id="cuenta-sesion" role="timer"></strong>
+        <p id="error-sesion" role="alert"></p>
+      </div>
+      <div class="modal-pie">
+        <button type="button" id="salir-sesion" class="btn btn-fantasma">Cerrar sesión</button>
+        <button type="button" id="continuar-sesion" class="btn btn-primario" autofocus>Continuar sesión</button>
+      </div>
+    </div>
+  </dialog>
   <script src="/static/vendor/chart.umd.js"></script>
-  <script type="module" src="/static/js/app.js?v=2.4"></script>
+  <script type="module" src="/static/js/app.js?v=2.5"></script>
 </body>
 </html>

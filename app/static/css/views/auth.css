@@ -79,3 +79,11 @@
   max-width: 100%;
   overflow: hidden;
 }
+
+.recordar-sesion { display: grid; gap: 4px; }
+.recordar-sesion label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.recordar-sesion input { width: 17px; height: 17px; accent-color: var(--color-primario); }
+.recordar-sesion small { color: var(--color-texto-medio); line-height: 1.4; }
+#aviso-sesion .modal-pie { flex-wrap: wrap; }
+#cuenta-sesion { font-variant-numeric: tabular-nums; font-size: 22px; }
+#error-sesion:empty { display: none; }

@@ -1,8 +1,9 @@
 """Router del módulo users: perfil, contraseña y preferencias del usuario."""
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, Response, status
 
 from app.core.deps import DB
+from app.modules.auth.cookies import enviar_cookie
 from app.modules.auth.dependencies import UsuarioActual
 from app.modules.users import service
 from app.modules.users.schemas import (
@@ -37,9 +38,13 @@ async def actualizar_perfil(datos: UserUpdate, usuario: UsuarioActual, db: DB) -
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Cambiar contraseña",
 )
-async def cambiar_password(datos: PasswordChange, usuario: UsuarioActual, db: DB) -> None:
+async def cambiar_password(
+    request: Request, response: Response, datos: PasswordChange, usuario: UsuarioActual, db: DB
+) -> None:
     """Cambia la contraseña (exige la actual) y cierra todas las sesiones."""
     await service.cambiar_password(db, usuario, datos)
+    await db.commit()
+    enviar_cookie(request, response)
 
 
 @router.get(

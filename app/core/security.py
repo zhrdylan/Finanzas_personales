@@ -1,20 +1,8 @@
-"""Utilidades de seguridad: hash de contraseñas (bcrypt) y tokens JWT.
-
-Convenciones del proyecto:
-- La contraseña NUNCA se almacena en texto plano, solo su hash bcrypt.
-- El hash se hace con la librería ``bcrypt`` directamente (sin passlib):
-  menos dependencias y compatibilidad garantizada con bcrypt 5.x. El
-  formato ``$2b$`` es idéntico al que generaba passlib, por lo que los
-  hashes existentes siguen siendo válidos.
-- Access token: vida corta (30 min por defecto).
-- Refresh token: vida larga (7 días), se guarda su hash SHA-256 en la BD
-  para poder revocarlo (logout) y rotarlo en cada renovación.
-"""
+"""Bcrypt, JWT de acceso vinculado a una sesión y renovación opaca."""
 
 import hashlib
 import secrets
 from datetime import datetime, timedelta
-from typing import Literal
 
 import bcrypt
 import jwt  # PyJWT
@@ -24,8 +12,6 @@ from app.core.database import utcnow
 
 # 12 rondas: ~250 ms por hash en hardware moderno (buen equilibrio)
 _RONDAS_BCRYPT = 12
-
-TipoToken = Literal["access", "refresh"]
 
 
 # --------------------------------------------------------------------------- #
@@ -49,59 +35,39 @@ def verify_password(plain: str, hashed: str) -> bool:
 # --------------------------------------------------------------------------- #
 # Tokens JWT
 # --------------------------------------------------------------------------- #
-def _crear_token(usuario_id: int, tipo: TipoToken, vida: timedelta) -> str:
-    """Firma un JWT con: subject (id de usuario), tipo, emisión y expiración.
-
-    El claim ``jti`` (JWT ID) garantiza que dos tokens emitidos en el mismo
-    segundo sean distintos: sin él, logins repetidos colisionarían en el
-    índice único de ``refresh_tokens.token_hash``.
-    """
+def crear_access_token(usuario_id: int, session_id: int, limite: datetime) -> str:
     ahora = utcnow()
-    payload = {
-        "sub": str(usuario_id),  # 'sub' debe ser string (estándar JWT)
-        "type": tipo,
-        "iat": ahora,
-        "exp": ahora + vida,
-        "iss": settings.APP_NAME,
-        "jti": secrets.token_hex(16),  # identificador único del token
-    }
-    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-
-
-def crear_access_token(usuario_id: int) -> str:
-    """Token de acceso de vida corta."""
-    return _crear_token(
-        usuario_id, "access", timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    return jwt.encode(
+        {
+            "sub": str(usuario_id),
+            "sid": session_id,
+            "type": "access",
+            "iat": ahora,
+            "exp": min(limite, ahora + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)),
+            "iss": settings.APP_NAME,
+            "jti": secrets.token_hex(16),
+        },
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM,
     )
 
 
-def crear_refresh_token(usuario_id: int) -> tuple[str, datetime]:
-    """Token de renovación; devuelve (JWT crudo, fecha de expiración)."""
-    expiracion = utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
-    token = _crear_token(usuario_id, "refresh", timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS))
-    return token, expiracion
-
-
-def decodificar_token(token: str, tipo_esperado: TipoToken) -> int | None:
-    """Decodifica y valida un JWT.
-
-    Devuelve el id de usuario si el token es válido, no ha expirado y es del
-    tipo esperado; ``None`` en cualquier otro caso (sin filtrar detalles del
-    motivo, para no dar pistas a un atacante).
-    """
+def decodificar_acceso(token: str) -> tuple[int, int] | None:
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        if payload.get("type") != tipo_esperado:
-            return None
-        sub = payload.get("sub")
-        return int(sub) if sub is not None else None
-    except (jwt.PyJWTError, ValueError, TypeError):
+        claims = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
+            issuer=settings.APP_NAME,
+            options={"require": ["exp", "iat", "sub", "sid"]},
+        )
+        if claims.get("type") == "access":
+            return int(claims["sub"]), int(claims["sid"])
+    except (jwt.PyJWTError, TypeError, ValueError):
         return None
+    return None
 
 
-# --------------------------------------------------------------------------- #
-# Utilidades para refresh tokens (almacenados hasheados en la BD)
-# --------------------------------------------------------------------------- #
 def hash_token(token: str) -> str:
     """Hash SHA-256 del refresh token (nunca se guarda el token crudo)."""
     return hashlib.sha256(token.encode("utf-8")).hexdigest()

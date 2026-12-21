@@ -42,13 +42,13 @@ app/
 ├── core/
 │   ├── config.py        # Settings (pydantic-settings), validación fail-fast de DATABASE_URL
 │   ├── database.py      # engine async, fábrica de sesiones, utcnow, Base declarativa
-│   ├── security.py      # hash bcrypt, JWT (access/refresh), hash SHA-256 de tokens
+│   ├── security.py      # hash bcrypt, JWT de acceso, hash SHA-256 de tokens
 │   ├── deps.py          # DB (sesión por petición), UsuarioActual (JWT → User)
 │   └── rate_limit.py    # limiter de slowapi (login anti fuerza bruta)
 ├── modules/
 │   ├── auth/            # /auth: registro, login, refresh (rotación), logout[-todos]
 │   │   ├── models.py    #   RefreshToken (hash en BD, revocable)
-│   │   ├── schemas.py   #   TokenOut, RefreshRequest
+│   │   ├── schemas.py   #   TokenOut, EstadoSesion
 │   │   ├── service.py   #   emisión/rotación/revocación de tokens
 │   │   ├── repository.py#   consultas de refresh tokens
 │   │   ├── dependencies.py # UsuarioActual (re-exportado desde core)
@@ -96,13 +96,13 @@ modelos (Pandas / scikit-learn) y devuelve estructuras de solo lectura
 
 ## 3. Modelo de datos (MySQL 9.6)
 
-Creado por las migraciones de Alembic (`0001`–`0004`: base, metas,
-notas, tasas+monedas).
+Creado por las migraciones de Alembic (`0001`–`0006`: base, metas,
+notas, tasas, monedas, Google y sesiones).
 
 | Tabla                  | Propósito                                  | Puntos clave                                                             |
 |------------------------|--------------------------------------------|--------------------------------------------------------------------------|
 | `usuarios`             | cuentas de usuario                         | `username` y `email` únicos; hash bcrypt; `is_active`                     |
-| `refresh_tokens`       | sesiones persistentes                      | guarda solo el **hash SHA-256**; `expira`, `revocado`; rotación de un uso |
+| `refresh_tokens`       | sesiones persistentes                      | hash rotativo, última actividad, límite absoluto, revocación y persistencia |
 | `categorias`           | categorías privadas por usuario            | UNIQUE (usuario, nombre, tipo); CHECK de tipo                             |
 | `movimientos`          | ingresos y gastos                          | `monto DECIMAL(12,2)`; `moneda` CHECK COP/USD/EUR (default COP); CHECK de tipo, monto > 0 y método de pago; índice (usuario, fecha) |
 | `metas`                | metas de ahorro                            | `moneda` CHECK COP/USD/EUR (default COP); `monto_objetivo > 0`, `monto_actual >= 0` (CHECK); FK CASCADE |
@@ -141,9 +141,8 @@ Capas aplicadas (revisar `README.md §6.1` para el detalle funcional):
 - **XSS**: la SPA nunca inyecta HTML de usuario; los datos se renderizan con
   `textContent`/`createElement` (ver `app/static/js/utils/dom.js`). Los únicos
   `innerHTML` usados contienen constantes SVG internas.
-- **CSRF**: la autenticación es por cabecera `Authorization: Bearer` (no
-  cookies), por lo que el vector clásico de CSRF no aplica; además CORS está
-  restringido a los orígenes propios.
+- **CSRF**. La SPA usa el mismo origen, la cabecera X-Flux-CSRF y una cookie
+  Strict limitada a las rutas de autenticación. Ver [sesiones](sesiones.md).
 - **Mass assignment**: los schemas Pydantic declaran campos explícitos; los
   servicios aplican `model_dump(exclude_unset=True)` sobre campos conocidos.
 - **Fuerza bruta**: rate limiting por IP en el login (`slowapi`).
@@ -163,8 +162,9 @@ Capas aplicadas (revisar `README.md §6.1` para el detalle funcional):
     (una sola petición de refresh aunque haya peticiones paralelas).
   - `core/router.js`: guardias de sesión, título, limpieza de vistas
     (destruye gráficos Chart.js al cambiar de vista).
-  - `core/sesion.js`: tokens + usuario cacheado (incluye la moneda) en
-    `localStorage`; eventos `flux:*` para desacoplar módulos.
+  - `core/sesion.js`: acceso y perfil en memoria de la pestaña, renovación
+    coordinada mediante Web Locks y eventos de sesión por BroadcastChannel.
+  - `core/inactividad.js` gestiona el aviso y las señales reales de actividad.
   - `services/endpoints.js`: **único** punto donde se construyen URLs de la
     API (evita lógica de API repetida en las vistas).
    - `utils/`: DOM seguro, formato de moneda/fechas, validación de formularios,

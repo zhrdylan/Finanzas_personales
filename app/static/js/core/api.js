@@ -1,67 +1,19 @@
-/**
- * Cliente HTTP de la API.
- *
- * - Adjunta el access token (Bearer) a cada petición autenticada.
- * - Si recibe 401, intenta RENOVAR los tokens una sola vez (con
- *   single-flight para evitar carreras entre peticiones paralelas) y
- *   repite la petición original.
- * - Si la renovación falla, cierra la sesión y notifica a la aplicación
- *   mediante el evento "flux:sesion-expirada".
- */
-
+/** Cliente HTTP. Reintenta una vez sin confundir desconexión con expiración. */
 import { API_BASE } from "./config.js";
-import {
-  estaAutenticado,
-  guardarTokens,
-  guardarUsuario,
-  limpiarTokens,
-  obtenerTokens,
-} from "./sesion.js";
+import { ErrorApi, estaAutenticado, exclusivo, limpiarTokens, obtenerAcceso, obtenerSesion, renovarTokens } from "./sesion.js";
 
-/** Error de API con código HTTP. */
-export class ErrorApi extends Error {
-  constructor(status, mensaje) {
-    super(mensaje);
-    this.status = status;
-    this.name = "ErrorApi";
+export { ErrorApi };
+
+async function autenticarRespuesta(respuesta, acceso, id, reintento) {
+  if (!id || id !== obtenerSesion()?.id) throw new ErrorApi(401, "La sesión cambió.");
+  if (respuesta.status !== 401) return false;
+  if (!reintento) {
+    limpiarTokens("expirada");
+    throw new ErrorApi(401, "Tu sesión expiró.");
   }
+  if (acceso === obtenerAcceso()) await renovarTokens();
+  return true;
 }
-
-function _cerrarSesionExpirada() {
-  limpiarTokens();
-  window.dispatchEvent(new CustomEvent("flux:sesion-expirada"));
-}
-
-/* ------------------------------------------------------------------ *
- * Renovación con single-flight (una sola renovación a la vez)
- * ------------------------------------------------------------------ */
-
-let renovacionEnCurso = null;
-
-async function renovarTokens() {
-  const tokens = obtenerTokens();
-  if (!tokens?.refresh) throw new ErrorApi(401, "Sesión expirada");
-
-  if (!renovacionEnCurso) {
-    renovacionEnCurso = (async () => {
-      const respuesta = await fetch(`${API_BASE}/auth/refresh`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh_token: tokens.refresh }),
-      });
-      if (!respuesta.ok) throw new ErrorApi(401, "Sesión expirada");
-      const data = await respuesta.json();
-      guardarTokens({ access: data.access_token, refresh: data.refresh_token });
-      guardarUsuario(data.usuario);
-      return data.access_token;
-    })().finally(() => { renovacionEnCurso = null; });
-  }
-  return renovacionEnCurso;
-}
-
-/* ------------------------------------------------------------------ *
- * Petición base
- * ------------------------------------------------------------------ */
 
 function mensajeDeError(data, status) {
   let detalle = data?.detail ?? data?.error;
@@ -95,6 +47,7 @@ async function peticion(ruta, {
   }
 
   const cabeceras = {};
+  if (ruta.startsWith("/auth/") && metodo === "POST") cabeceras["X-Flux-CSRF"] = "1";
   let cuerpoFinal;
   if (cuerpo instanceof URLSearchParams) {
     cuerpoFinal = cuerpo; // fetch asigna el Content-Type del formulario
@@ -102,24 +55,24 @@ async function peticion(ruta, {
     cabeceras["Content-Type"] = "application/json";
     cuerpoFinal = JSON.stringify(cuerpo);
   }
-  const tokens = obtenerTokens();
-  if (autenticado && tokens?.access) {
-    cabeceras["Authorization"] = `Bearer ${tokens.access}`;
+  const acceso = obtenerAcceso();
+  const id = obtenerSesion()?.id;
+  if (autenticado && acceso) {
+    cabeceras["Authorization"] = `Bearer ${acceso}`;
   }
 
-  const respuesta = await fetch(url, {
-    method: metodo, headers: cabeceras, body: cuerpoFinal,
-  });
-
-  // 401 con sesión activa: intentar renovar UNA vez y repetir
-  if (respuesta.status === 401 && autenticado && reintento && obtenerTokens()?.refresh) {
-    try {
-      await renovarTokens();
-      return peticion(ruta, { metodo, cuerpo, autenticado, reintento: false, params });
-    } catch {
-      _cerrarSesionExpirada();
-      throw new ErrorApi(401, "Tu sesión expiró. Inicia sesión de nuevo.");
+  // Solo se bloquea fetch. Un 401 debe liberar el bloqueo antes de renovar.
+  const enviar = () => {
+    if (autenticado && (!id || id !== obtenerSesion()?.id)) {
+      throw new ErrorApi(401, "La sesión cambió.");
     }
+    return fetch(url, { method: metodo, headers: cabeceras, body: cuerpoFinal });
+  };
+  const borraCookie = ruta === "/auth/logout-todos" || ruta === "/usuarios/me/password";
+  const respuesta = await (borraCookie ? exclusivo(enviar) : enviar());
+
+  if (autenticado && await autenticarRespuesta(respuesta, acceso, id, reintento)) {
+    return peticion(ruta, { metodo, cuerpo, autenticado, reintento: false, params });
   }
 
   if (!respuesta.ok) {
@@ -150,20 +103,15 @@ export async function descargarArchivo(ruta, { params, reintento = true } = {}) 
     if (texto) url += `?${texto}`;
   }
 
-  const tokens = obtenerTokens();
+  const acceso = obtenerAcceso();
+  const id = obtenerSesion()?.id;
   const cabeceras = {};
-  if (tokens?.access) cabeceras["Authorization"] = `Bearer ${tokens.access}`;
+  if (acceso) cabeceras["Authorization"] = `Bearer ${acceso}`;
 
   const respuesta = await fetch(url, { headers: cabeceras });
 
-  if (respuesta.status === 401 && reintento && obtenerTokens()?.refresh) {
-    try {
-      await renovarTokens();
-      return descargarArchivo(ruta, { params, reintento: false });
-    } catch {
-      _cerrarSesionExpirada();
-      throw new ErrorApi(401, "Tu sesión expiró. Inicia sesión de nuevo.");
-    }
+  if (await autenticarRespuesta(respuesta, acceso, id, reintento)) {
+    return descargarArchivo(ruta, { params, reintento: false });
   }
 
   if (!respuesta.ok) {

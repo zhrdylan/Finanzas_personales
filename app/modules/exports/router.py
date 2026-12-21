@@ -91,7 +91,10 @@ async def exportar_csv(
     return StreamingResponse(
         iter([contenido]),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{_nombre_archivo("csv")}"'},
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": f'attachment; filename="{_nombre_archivo("csv")}"',
+        },
     )
 
 
@@ -125,5 +128,8 @@ async def exportar_pdf(
     return StreamingResponse(
         iter([contenido]),
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{_nombre_archivo("pdf")}"'},
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": f'attachment; filename="{_nombre_archivo("pdf")}"',
+        },
     )

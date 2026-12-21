@@ -10,7 +10,8 @@
 
 import { api } from "../services/endpoints.js";
 import { estaAutenticado } from "../core/api.js";
-import { guardarUsuario, obtenerUsuario, limpiarTokens, obtenerTokens } from "../core/sesion.js";
+import { obtenerUsuario, renovarTokens } from "./sesion.js";
+import { salir } from "./inactividad.js";
 import { el, pintarIconos, plantilla } from "../utils/dom.js";
 import { iniciales } from "../utils/formato.js";
 import { toast } from "../utils/ui.js";
@@ -75,22 +76,7 @@ function montarShell() {
   // Chip (enlace nativo) y avatar llevan al perfil
   document.getElementById("btn-avatar").addEventListener("click", () => navegar("/perfil"));
 
-  // Cerrar sesión
-  document.getElementById("btn-salir").addEventListener("click", async () => {
-    try {
-      const tokens = obtenerTokens();
-      if (tokens?.refresh) await api.logout(tokens.refresh);
-    } catch { /* la sesión local se cierra igualmente */ }
-    limpiarTokens();
-    toast("Sesión cerrada correctamente. ¡Hasta pronto!", "info");
-    navegar("/login");
-  });
-
-  // Si la sesión expira (evento de api.js), volver al login
-  window.addEventListener("flux:sesion-expirada", () => {
-    toast("Tu sesión expiró. Inicia sesión de nuevo.", "error");
-    navegar("/login");
-  });
+  document.getElementById("btn-salir").addEventListener("click", salir);
 
   // CTA global: nuevo movimiento (drawer del módulo transactions).
   // Import dinámico con await: requireDrawer() devolvía una Promise y
@@ -239,16 +225,26 @@ async function renderizar() {
 
 /** Arranque del router. */
 export async function iniciarRouter() {
-  // Refrescar el perfil cacheado si hay sesión (silencioso)
-  if (estaAutenticado()) {
-    try {
-      const usuario = await api.miPerfil();
-      guardarUsuario(usuario);
-    } catch { /* si falla, las vistas mostrarán su propio error */ }
+  window.addEventListener("flux:fin", ({ detail }) => {
+    document.querySelectorAll("dialog[open]").forEach(d => {
+      d.close();
+      if (d.id !== "aviso-sesion") d.remove();
+    });
+    document.body.classList.remove("sin-scroll");
+    document.getElementById("app").replaceChildren();
+    if (detail === "expirada") toast("Tu sesión expiró. Inicia sesión de nuevo.", "error");
+    if (detail === "cambio") toast("Se abrió otra sesión en este navegador.", "info");
+    navegar("/login");
+  });
+  try {
+    await renovarTokens();
+  } catch (error) {
+    if (error.status !== 401) {
+      toast("No se pudo comprobar tu sesión. Revisa la conexión y recarga.", "error");
+    }
   }
-
   if (!location.hash) {
-    location.replace(estaAutenticado() ? "#/panel" : "#/login");
+    history.replaceState(null, "", estaAutenticado() ? "#/panel" : "#/login");
   }
   window.addEventListener("hashchange", renderizar);
   // El cambio de moneda re-renderiza la vista para reflejar el formato

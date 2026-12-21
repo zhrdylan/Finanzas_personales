@@ -6,12 +6,13 @@ parámetro de consulta (prevención de IDOR).
 
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordBearer
 
 from app.core.config import settings
 from app.core.deps import DB
-from app.core.security import decodificar_token
+from app.core.security import decodificar_acceso
+from app.modules.auth import repository
 from app.modules.users.models import User
 
 # Esquema de seguridad: el frontend envía "Authorization: Bearer <access_token>"
@@ -27,15 +28,16 @@ _ERROR_SESION = HTTPException(
 async def get_current_user(
     token: Annotated[str, Depends(oauth2_scheme)],
     db: DB,
+    response: Response,
 ) -> User:
     """Resuelve el usuario autenticado a partir del JWT del encabezado."""
-    usuario_id = decodificar_token(token, tipo_esperado="access")
-    if usuario_id is None:
+    ids = decodificar_acceso(token)
+    if ids is None:
         raise _ERROR_SESION
-
-    usuario = await db.get(User, usuario_id)
-    if usuario is None or not usuario.is_active:
+    usuario = await repository.usuario_de_sesion(db, *ids)
+    if usuario is None:
         raise _ERROR_SESION
+    response.headers["Cache-Control"] = "no-store"
     return usuario
 
 

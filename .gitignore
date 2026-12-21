@@ -29,7 +29,9 @@ dist/
 build/
 .coverage
 htmlcov/
-tests/
+tests/*
+!tests/test_sessions.py
+!tests/browser_sessions.py
 
 
 # Logs
