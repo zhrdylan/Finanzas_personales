@@ -96,6 +96,13 @@
   width: 100%; min-width: 0; min-height: 40px;
   display: flex; justify-content: center; align-items: center;
 }
+/* Google pinta el tema del botón dentro del iframe. Mantener su esquema
+   evita que el navegador agregue un fondo opaco alrededor del icono. */
+.google-bloque iframe {
+  color-scheme: light;
+  background-color: transparent;
+}
+
 @media (max-width: 420px) {
   .auth-fondo { padding: 10px; }
   .auth-tarjeta { padding: 32px clamp(12px, 5vw, 22px); }
