@@ -1,26 +1,55 @@
-/* El select nativo mantiene el teclado y el selector del dispositivo. */
-flux-tema svg > * { display: none; }
-[data-theme-preference="light"] flux-tema .tema-light,
-[data-theme-preference="dark"] flux-tema .tema-dark,
-[data-theme-preference="system"] flux-tema .tema-system { display: inline; }
-
-flux-tema.btn-circular { flex: none; }
-flux-tema.btn-circular select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+/* Selector de apariencia compartido por acceso, barra superior y perfil. */
+flux-tema { position: relative; display: inline-flex; flex: none; }
+.tema-icono-actual > * { display: none; }
+[data-theme-preference="light"] .tema-icono-actual .tema-light,
+[data-theme-preference="dark"] .tema-icono-actual .tema-dark,
+[data-theme-preference="system"] .tema-icono-actual .tema-system { display: inline; }
+.tema-disparador {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 40px; padding: 8px 10px;
+  border: 1px solid var(--borde-control); border-radius: 12px;
+  background: var(--color-superficie); color: var(--color-texto-medio);
+  box-shadow: var(--sombra-suave); transition: background var(--transicion);
 }
-flux-tema.btn-circular:focus-within {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 3px;
+.tema-disparador:hover, .tema-disparador[aria-expanded="true"] {
+  background: var(--color-lila); color: var(--color-primario);
+}
+.tema-flecha { width: 13px; height: 13px; }
+.tema-disparador[aria-expanded="true"] .tema-flecha { transform: rotate(180deg); }
+.tema-compacto .tema-actual { display: none; }
+.tema-perfil .tema-disparador { min-width: 130px; font-size: 13px; font-weight: 600; }
+.tema-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 70;
+  width: 176px; max-width: calc(100vw - 32px); padding: 6px;
+  display: grid; gap: 3px; border: 1px solid var(--borde-control);
+  border-radius: 14px; background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta-lg);
+}
+.tema-menu-titulo {
+  padding: 5px 9px; font-size: 11px; font-weight: 700;
+  color: var(--color-texto-suave); letter-spacing: .04em;
+}
+.tema-menu button {
+  min-height: 40px; padding: 8px 9px; border-radius: 8px;
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  color: var(--color-texto-medio); font-size: 13px; font-weight: 600;
+}
+.tema-menu button:hover, .tema-menu button:focus-visible { background: var(--color-lila); }
+.tema-menu button[aria-checked="true"] {
+  color: var(--color-primario); background: var(--color-lavanda);
+}
+.tema-menu button svg { width: 18px; height: 18px; flex: none; }
+.tema-marca { margin-left: auto; visibility: hidden; }
+.tema-menu button[aria-checked="true"] .tema-marca { visibility: visible; }
+.tema-disparador:focus-visible, .tema-menu button:focus-visible {
+  outline: 2px solid var(--color-primario); outline-offset: 2px;
 }
 .auth-tarjeta { position: relative; }
 .auth-tarjeta flux-tema { position: absolute; top: 16px; right: 16px; }
-flux-tema.campo svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-flux-tema.campo select { padding-left: 40px; min-width: 146px; cursor: pointer; }
+@media (max-width: 700px) {
+  .topbar .tema-disparador { width: 40px; padding: 0; }
+  .topbar .tema-flecha { display: none; }
+}
 
 [data-theme="dark"] :is(.campo input, .campo select, .selector-mes input, .drawer-cuerpo textarea) {
   background-color: var(--color-navegacion);
